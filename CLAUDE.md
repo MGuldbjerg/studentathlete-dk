@@ -158,7 +158,8 @@ amber number not verbatim, red name not in source).
   are one contract in two languages — change a rule in both. Length follows the
   facts (80–200 words for a result or award), no evaluative filler, nothing about
   the person beyond the source, the article may go live days later, hometown is
-  not a birthplace. Claude Haiku on the subscription writes fact sheets and
+  not a birthplace, and the date matters but the time of day does not: no start times unless the
+  time is the story (a game delayed for hours) (Mikkel, 2026-11-30). Claude Haiku on the subscription writes fact sheets and
   articles when the workflow sets `LLM_CLAUDE_CLI=1` (generate-manual does); the free
   chain (Gemini, Mistral …) is the fallback. Subheadings under 350 words are stripped in code.
 - **Hometowns and classes from our own records are house practice**; a review

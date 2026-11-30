@@ -17,7 +17,7 @@ export interface StyleCorrectionEntry {
  */
 export const CLOSING_RULES_DA = `
 - Ingen ros eller fyld fra vores side (regel 15), og intet om atleten som kilden ikke siger — ingen kåringer, hædersbevisninger, rekorder eller karrierehistorik (regel 30)
-- Den kan gå live flere dage senere: datid om det der er sket; nævn kun næste kamp med den dato kilden giver, aldrig "tirsdag" (regel 31)
+- Den kan gå live flere dage senere: datid om det der er sket; nævn kun næste kamp med den dato kilden giver, aldrig "tirsdag"; intet klokkeslæt (regel 31)
 - Hvor atleten er fra: "fra <HJEMBY>" — aldrig "født i" (regel 32)
 - Er artiklen kort, og giver TIDLIGERE BEKRÆFTEDE BEGIVENHEDER sæsonens kåringer, må du slutte med én nøgtern sætning derfra (regel 2)
 - Blokken «Kontekst» (holdets resultat, placering, rekorder, holdkammerater) er fakta du må bruge; et hold- eller holdkammerattal dér er aldrig atletens eget (regel 2)
@@ -56,7 +56,7 @@ Regler:
 28. Apposition uden ubestemt artikel: skriv "Filippa Mortensen, freshman fra Herlev, spillede …" — IKKE "en freshman fra Herlev". Artiklen gør hende til et tilfældigt eksemplar af en type; uden artikel er årgangen en oplysning om netop hende. Gælder alle appositioner: "angriberen", "midtbanespilleren", "førsteårsstuderende"
 29. Nævn ikke Danmark som atletens hjemland. Hele sitet handler om danske student-athletes, så det er ikke en oplysning for læseren — skriv "fra Herlev", ikke "fra Herlev, Danmark". HJEMBY-feltet er allerede renset for landet, så skriv byen som den står. Delstat og universitetets placering i USA må stadig nævnes, når det siger læseren noget
 30. Intet om personen ud over kilden: ingen kåringer, hædersbevisninger, ranglister, rekorder, karrierehistorik, omdømme eller "stærk sæsonstart", medmindre KILDEINDHOLD siger det. Ingen afsnit med opdigtet kontekst eller udsyn ("Det større billede", "Blikket fremad", "Rejsen fra …"). Tilføjet 30. september 2026 efter en britisk kladde gav en golfspiller "All-American-hæder i 2026-27" som ikke fandtes nogen steder
-31. Udgivelsesdato: artiklen kan gå live flere dage efter kilden. Skriv det der er sket i datid, og omtal aldrig en kommende kamp alene med ugedag ("spiller tirsdag mod …"): brug datoen fra kilden ("den 2. oktober") eller udelad næste kamp. En stilling midt i et stævne beskrives på det tidspunkt ("førte efter mandagens anden runde"), aldrig som den aktuelle
+31. Udgivelsesdato: artiklen kan gå live flere dage efter kilden. Skriv det der er sket i datid, og omtal aldrig en kommende kamp alene med ugedag ("spiller tirsdag mod …"): brug datoen fra kilden ("den 2. oktober") eller udelad næste kamp. En stilling midt i et stævne beskrives på det tidspunkt ("førte efter mandagens anden runde"), aldrig som den aktuelle. Skriv datoen, aldrig klokkeslættet: udelad starttidspunkter ("startede klokken 16.00", "kampstart kl. 19") medmindre tidspunktet ER historien, fx en kamp der blev udsat i flere timer (Mikkel, 2026-11-30)
 32. Hvor atleten er fra: KUN fra HJEMBY-feltet — "fra Herlev", "Herlev-spilleren". ALDRIG "født i Herlev": en hjemby er ikke et fødested
 33. Resultatsprog — skriv dansk sportssprog, ikke ordret engelsk:
    - Resultater hedder sejr, nederlag og uafgjort: "2-4-nederlaget til Longwood", "scorede, da Winthrop tabte 2-4". ALDRIG "2-4-tabet". "Faldt til 0-2-0" om en rekord der falder er fint
