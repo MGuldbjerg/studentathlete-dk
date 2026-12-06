@@ -93,6 +93,7 @@ Nej. D-III tilbyder ikke idrætslegater, men kan give akademisk og behovsbaseret
 - [Hvad er NCAA?](/viden/hvad-er-ncaa)
 - [NCAA vs NAIA vs NJCAA](/viden/ncaa-naia-njcaa)
 - [Universiteter med danske atleter](/skoler)
+- [NCAA sæsonkalender: mesterskabsdatoer i hver division](/ncaa-saesonkalender)
 
 ## Kilder
 
@@ -256,8 +257,11 @@ VALUES ('saeson-kalender', 'DK', 'Sæsonkalenderen i NCAA: hvornår spilles hvad
 
 Uden for selve kampsæsonen (''non-traditional season'') trænes der videre, og flere sportsgrene har stævner i begge halvår. Mesterskaberne — som [March Madness](/viden/march-madness-forklaret) i basketball — kulminerer typisk i slutningen af sæsonen.
 
+[Sæsonkalenderen](/ncaa-saesonkalender) viser årets datoer for hver sportsgren og division, fra de første kampe til de nationale finaler.
+
 ## Læs også
 
+- [Sæsonkalender](/ncaa-saesonkalender)
 - [March Madness forklaret](/viden/march-madness-forklaret)
 - [College Football Playoff forklaret](/viden/college-football-playoff-forklaret)
 - [Alle sportsgrene](/viden)
@@ -621,5 +625,5 @@ ON CONFLICT(slug, country) DO UPDATE SET
   category = excluded.category,
   updated_at = datetime('now');
 
-INSERT INTO site_content (key, country, value, updated_at) VALUES ('seedhash.guides', 'DK', '49f9c890ec91cbbaf5afdae28bf8578da247faa95963d125c3f12ab2f5f13655', datetime('now'))
+INSERT INTO site_content (key, country, value, updated_at) VALUES ('seedhash.guides', 'DK', '4076955588a234f1fb91fc0f92730efcdf11f8fec21192587aeaee7bb7a7b462', datetime('now'))
 ON CONFLICT(key, country) DO UPDATE SET value = excluded.value, updated_at = datetime('now');
