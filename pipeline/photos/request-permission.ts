@@ -99,6 +99,13 @@ const EMAIL_SCHOOL_NAMES: Record<string, string> = {
   "Colorado State University–Pueblo": "CSU Pueblo",
   "Metropolitan State University of Denver": "MSU Denver",
   "University of Colorado Colorado Springs": "UCCS",
+  // D1, 2026-12-08: common_name holds a slash, a qualifier or a bare word.
+  "Queens University of Charlotte": "Queens",
+  "California State University, Bakersfield": "CSUB",
+  "California State University, Northridge": "CSUN",
+  "University of Massachusetts Amherst": "UMass",
+  "Loyola University Maryland": "Loyola Maryland",
+  "Southern University and A&M College": "Southern University",
 };
 /** 8-15 minutes between emails by default, a few a day: a burst of cold mail lands in spam. */
 const DEFAULT_PAUSE_MIN = [8, 15] as const;
