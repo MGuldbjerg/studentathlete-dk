@@ -175,8 +175,8 @@ editing connector — a different thing.
 
 **`/admin/sager`** (#117, migration 090) lists open queues, unanswered photo asks and a hand-kept list.
 1. **Photo-permission outreach** — built (`pipeline/photos/`, ledger migration 068).
-   Sent: South Atlantic 7 (2/11), CAA 13 (4/11), GLVC 13 (9/11), Sunshine State 10 (18/11); 23–24/11 GMAC 11, MEC 10, CC 11, GSC 12 in batches 6 h apart (local script,
-   log ~/studentathlete-private/outreach-2026-11-23.log — check `--status` that all 44 went); ledger in `photo_events`,
+   Sent: South Atlantic 7 (2/11), CAA 13 (4/11), GLVC 13 (9/11), Sunshine State 10 (18/11); 23–24/11 GMAC 11, MEC 10, CC 11, GSC 12 ; 7–8/12 NE-10 8, Peach Belt 9, PSAC 13 (all 30 sent) — batches 6 h apart (local script
+   ~/studentathlete-private/outreach-<date>.sh, flock = one copy; logs beside it). Next by D2 ranking: Rocky Mountain AC, Lone Star; ledger in `photo_events`,
    `--status` shows it. Record each reply with `--respond`; no automatic follow-ups. Watch
    info@studentathlete.dk for bounces. Next conference needs Mikkel's contact approval; he wants
    LOWER divisions first (D2 and below before D1). Re-rank the next ones with the D2 query (asked schools drop
@@ -186,7 +186,7 @@ editing connector — a different thing.
    link):** «Foto/Photo: {School} Athletics · Kilde/Source» on profiles, «Fotos/Photos: …» under
    school rosters; schools with `declined`/`do_not_contact` show no photo anywhere (read-time
    gate, `src/lib/photo-permission.ts`); «Fjern foto» in admin removes at once. Grants so far:
-   Newberry, Hofstra, Barry 18/11 (+ Fresno 2023). AUM 1/12 (any website photo + public SmugMug gallery; credit «AUM Athletics», galleries named Charles/Joseph → that photographer). Barry's condition: headshots credit «Michelle Murch · Barry Athletic Communications» (set by hand on the 2 live ones). Per-school headshot credit built (migration 089 `schools.photo_headshot_credit/_photographer`, read by suggest-photos.ts; set + backfill with `request-permission.ts --headshot-credit "School" --credit "Line" --photographer "Name" [--dry]`). Commit is LOCAL until migration 089 is live — suggest-photos runs in 3 workflows and would fail on the missing column, action shots the named photographer. From 5/11 the email asks for WEBSITE photos (articles + roster
+   Newberry, Hofstra, Barry 18/11 (+ Fresno 2023). Pace 7/12 (only photos Pace OWNS), Georgia College 7/12, Seton Hill 8/12. AUM 1/12 (any website photo + public SmugMug gallery; credit «AUM Athletics», galleries named Charles/Joseph → that photographer). Barry's condition: headshots credit «Michelle Murch · Barry Athletic Communications» (set by hand on the 2 live ones). Per-school headshot credit built (migration 089 `schools.photo_headshot_credit/_photographer`, read by suggest-photos.ts; set + backfill with `request-permission.ts --headshot-credit "School" --credit "Line" --photographer "Name" [--dry]`). Commit is LOCAL until migration 089 is live — suggest-photos runs in 3 workflows and would fail on the missing column, action shots the named photographer. From 5/11 the email asks for WEBSITE photos (articles + roster
    profiles; article first) incl. our social posts of what we publish (posts carry the credit, d5cf9b5).
    Newberry/Hofstra said yes to the old article-only, site-only wording: ARTICLE PHOTOS, SITE ONLY
    until Mikkel's follow-up (later) confirms profiles + social; then record it with `--respond`.

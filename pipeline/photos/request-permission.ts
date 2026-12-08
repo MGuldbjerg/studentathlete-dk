@@ -68,6 +68,16 @@ const EMAIL_SCHOOL_NAMES: Record<string, string> = {
   "King University": "King University",
   "Union University": "Union University",
   "Lee University": "Lee University",
+  // NE-10 / Peach Belt / PSAC, 2026-12-07: the names the schools' athletics sites use.
+  "American International College": "AIC",
+  "Southern New Hampshire University": "SNHU",
+  "Georgia College & State University": "Georgia College",
+  "University of North Georgia": "North Georgia",
+  "University of South Carolina Aiken": "USC Aiken",
+  "University of South Carolina Beaufort": "USC Beaufort",
+  "Commonwealth University-Bloomsburg": "Bloomsburg",
+  "Commonwealth University-Lock Haven": "Lock Haven",
+  "University of Pittsburgh at Johnstown": "Pitt-Johnstown",
 };
 /** 8-15 minutes between emails by default, a few a day: a burst of cold mail lands in spam. */
 const DEFAULT_PAUSE_MIN = [8, 15] as const;
@@ -306,6 +316,14 @@ async function sendRun(args: ReturnType<typeof parseArgs>) {
   let sent = 0;
   for (const t of targets) {
     if (sent >= args.limit) break;
+    // Pause BEFORE the 90-day check, so the check sees anything another run sent meanwhile
+    // (2026-12-07: two runs started at once; one passed the check, paused, and nearly re-sent AIC).
+    if (args.send && sent > 0) await new Promise((r) => setTimeout(r, pauseMs(args.pause)));
+    const state = await db.query<{ p: string | null }>("SELECT photo_permission AS p FROM schools WHERE id = ?", [t.id]);
+    if (state.results[0]?.p != null) {
+      console.log(`skip ${t.name}: state is now ${state.results[0].p}`);
+      continue;
+    }
     const last = await db.query<{ at: string }>(
       "SELECT MAX(at) AS at FROM photo_events WHERE event = 'sent' AND lower(to_email) = lower(?)", [t.sid_email]);
     if (!emailCooledDown(last.results[0]?.at ?? null, new Date())) {
@@ -318,7 +336,6 @@ async function sendRun(args: ReturnType<typeof parseArgs>) {
     console.log(`\n--- ${t.name}\nTo: ${t.sid_email}\nSubject: ${email.subject}\n\n${email.text}`);
     sent++;
     if (!args.send) continue;
-    if (sent > 1) await new Promise((r) => setTimeout(r, pauseMs(args.pause)));
     try {
       const id = await sendBrevo(t.sid_email, email);
       await record(db, t.id, "sent", { to: t.sid_email, subject: email.subject, messageId: id });
