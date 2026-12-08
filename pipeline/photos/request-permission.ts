@@ -78,6 +78,27 @@ const EMAIL_SCHOOL_NAMES: Record<string, string> = {
   "Commonwealth University-Bloomsburg": "Bloomsburg",
   "Commonwealth University-Lock Haven": "Lock Haven",
   "University of Pittsburgh at Johnstown": "Pitt-Johnstown",
+  // Remaining D2, 2026-12-08.
+  "California State Polytechnic University, Pomona": "Cal Poly Pomona",
+  "California State University, East Bay": "Cal State East Bay",
+  "California State University, Los Angeles": "Cal State LA",
+  "California State University, Monterey Bay": "CSUMB",
+  "California State University, Stanislaus": "Stanislaus State",
+  "Post University": "Post University",
+  "Mercy University": "Mercy University",
+  "Queens College": "Queens College",
+  "Michigan Technological University": "Michigan Tech",
+  "University of Alaska Anchorage": "Alaska Anchorage",
+  "University of Texas Permian Basin": "UT Permian Basin",
+  "University of Texas at Tyler": "UT Tyler",
+  "University of Nebraska at Kearney": "Nebraska Kearney",
+  "Minnesota State University, Mankato": "Minnesota State",
+  "University of Minnesota Crookston": "Minnesota Crookston",
+  "Concordia University-Irvine": "Concordia Irvine",
+  "Dominican University of California": "Dominican",
+  "Colorado State University–Pueblo": "CSU Pueblo",
+  "Metropolitan State University of Denver": "MSU Denver",
+  "University of Colorado Colorado Springs": "UCCS",
 };
 /** 8-15 minutes between emails by default, a few a day: a burst of cold mail lands in spam. */
 const DEFAULT_PAUSE_MIN = [8, 15] as const;
@@ -118,7 +139,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function parseCsv(file: string): { school: string; email: string; name: string | null }[] {
   const rows = readFileSync(file, "utf8").split(/\r?\n/).filter((l) => l.trim());
   return rows.slice(1).map((line) => {
-    const [school, email, name] = line.split(",").map((s) => s.trim().replace(/^"|"$/g, ""));
+    // Quoted fields may hold commas («California State University, East Bay», 2026-12-08).
+    const cells = (line.match(/("([^"]|"")*"|[^,]*)(,|$)/g) ?? []).map((c) => c.replace(/,$/, ""));
+    const [school, email, name] = cells.map((s) => s.trim().replace(/^"|"$/g, "").replace(/""/g, '"'));
     return { school, email, name: name || null };
   });
 }
