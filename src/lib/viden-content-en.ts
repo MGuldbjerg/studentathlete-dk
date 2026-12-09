@@ -37,6 +37,7 @@ export const CATEGORY_LABELS_EN: Record<GuideCategory, string> = {
   system: "The system",
   begreber: "Key concepts",
   saeson: "The season",
+  pro: "Road to pro",
 };
 
 export const VIDEN_GUIDES_EN: VidenGuide[] = [
@@ -693,5 +694,85 @@ export const VIDEN_GUIDES_EN: VidenGuide[] = [
       { label: "Husch Blackwell (2024). NCAA eliminates National Letter of Intent program", url: "https://www.huschblackwell.com/newsandinsights/ncaa-eliminates-national-letter-of-intent-program" },
     ],
     updated: "2026-10-27",
+  },
+  {
+    slug: "road-to-pro-soccer",
+    category: "pro",
+    title: "Road to pro in soccer: the MLS SuperDraft and other routes from college",
+    metaTitle: "Road to pro in soccer: how the MLS SuperDraft works",
+    description:
+      "How the MLS SuperDraft, College Showcase and Generation adidas work, and the other routes from college soccer to a professional contract.",
+    intro:
+      "For many British players, American college soccer is a step towards a professional career. The most visible way in is the MLS SuperDraft, where Major League Soccer clubs pick college players every December. But the draft is only one of several routes.",
+    sections: [
+      {
+        heading: "The MLS SuperDraft",
+        body: [
+          "The draft is held every December, shortly after the college season ends, and runs to three rounds. Clubs pick in reverse order of the final standings, with play-off results taken into account, so the weakest sides choose first. The date is in our [season calendar](/ncaa-season-calendar).",
+        ],
+      },
+      {
+        heading: "Who can be drafted",
+        body: [
+          "The players eligible are mainly those who have finished their college eligibility: seniors and graduate students. The league publishes the list of eligible players in the days before the draft.",
+          "A sophomore or junior can only enter one way: by signing a Generation adidas contract with MLS before the draft. The contract is with the league, and the player is then picked in the draft like anyone else.",
+        ],
+      },
+      {
+        heading: "The College Showcase",
+        body: [
+          "Before the draft, MLS holds its College Showcase, a closed four-day event where clubs' technical staff assess the leading college players. An invitation is a sign that clubs have the player on their list.",
+        ],
+      },
+      {
+        heading: "A British player in an American league",
+        body: [
+          "The draft does not distinguish between American and overseas players, but the squad does. MLS clubs share a fixed number of international roster places, which can be traded between them. A player without US citizenship or a green card takes up one of those places, even when he arrives through the draft. That can make a British player a costlier pick than an American of the same standard.",
+        ],
+      },
+      {
+        heading: "British players in the draft",
+        body: [
+          "The route has worked many times. Jack Harrison, born in Bolton, was the first pick of the 2016 draft, from Wake Forest. Middlesbrough-born Calvin Harris went second in 2021, also from Wake Forest, and Nottingham-raised Mo Adams went tenth in 2018, from Syracuse. Dom Dwyer was a first-round pick from South Florida in 2012, and Northern Ireland's Ryan Carmichael went in the first round to Inter Miami from Hofstra in the draft held in December 2023.",
+          "The draft also reaches deep: Jack Elliott, from London, was taken by the Philadelphia Union in the fourth round in 2017, from West Virginia. And a pick is not a contract: Glasgow's Daniel Steedman was drafted by Austin FC in 2021 and never signed.",
+        ],
+      },
+      {
+        heading: "If you are not drafted",
+        body: [
+          "Going undrafted is not the end. Players can sign with a club without being drafted, including in MLS NEXT Pro, the league's own development competition since 2022, and in the USL. For most British players, though, the route leads back to the EFL, the National League or a European club, with an American degree behind them.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "When is the MLS SuperDraft?",
+        a: "Every December, shortly after the college season ends. MLS announces the exact date in November.",
+      },
+      {
+        q: "Can a British player be drafted?",
+        a: "Yes, and many have been, from Jack Harrison as the first pick in 2016 to Ryan Carmichael in the first round in December 2023. A player without US citizenship or a green card does take up an international roster place.",
+      },
+      {
+        q: "What is Generation adidas?",
+        a: "A league contract for the best players who still have college eligibility left. It is the only route into the draft for a sophomore or junior.",
+      },
+    ],
+    related: [
+      { label: "Football in the NCAA", href: "/football" },
+      { label: "Transfer portal explained", href: "/guides/transfer-portal" },
+      { label: "Redshirt and eligibility explained", href: "/guides/redshirt-and-eligibility" },
+    ],
+    sources: [
+      { label: "MLS (2026). MLS announces calendar of 2026-2027 offseason roster building events", url: "https://www.mlssoccer.com/news/mls-announces-calendar-of-2026-2027-offseason-roster-building-events" },
+      { label: "MLS (2026). Roster rules and regulations", url: "https://www.mlssoccer.com/about/roster-rules-and-regulations" },
+      { label: "MLS NEXT Pro. About", url: "https://mlsnextpro.com/about" },
+      { label: "MLS (2016). Chicago Fire select Wake Forest midfielder Jack Harrison first in 2016 MLS SuperDraft", url: "https://www.mlssoccer.com/post/2016/01/14/chicago-fire-select-wake-forest-midfielder-jack-harrison-first-2016-mls-superdraft" },
+      { label: "Wake Forest (2021). Calvin Harris goes No. 2 in 2021 MLS SuperDraft", url: "https://godeacs.com/news/2021/1/21/mens-soccer-calvin-harris-goes-no-2-as-four-demon-deacons-selected-in-2021-mls-superdraft" },
+      { label: "Syracuse (2018). Adams drafted in first round of MLS SuperDraft", url: "https://cuse.com/news/2018/1/19/mens-soccer-adams-drafted-in-first-round-of-mls-superdraft" },
+      { label: "Inter Miami (2023). Inter Miami selects four players in MLS SuperDraft", url: "https://www.intermiamicf.com/news/inter-miami-cf-acquires-300-000-in-general-allocation-money-selects-four-players" },
+      { label: "Philadelphia Union (2017). Union select three players in final two rounds", url: "https://www.philadelphiaunion.com/news/philadelphia-union-select-three-players-final-two-rounds-2017-mls-superdraft" },
+    ],
+    updated: "2026-12-09",
   },
 ];

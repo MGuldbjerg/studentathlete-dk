@@ -1,4 +1,4 @@
-# Plan: "Road to pro" guides + yearly draft-watch articles (PROPOSED, awaiting Mikkel's approval)
+# Plan: "Road to pro" guides + yearly draft-watch articles (approved by Mikkel 2026-12-09)
 
 Mikkel, 2026-12-09: no current names in a primer; the explainer lives permanently, and a dated article
 each year rounds up the players who could hear their names called on draft day.
