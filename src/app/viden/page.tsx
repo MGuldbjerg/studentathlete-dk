@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const CATEGORY_ORDER: GuideCategory[] = ["system", "begreber", "saeson"];
+const CATEGORY_ORDER: GuideCategory[] = ["system", "begreber", "saeson", "pro"];
 
 interface HubGuide {
   slug: string;

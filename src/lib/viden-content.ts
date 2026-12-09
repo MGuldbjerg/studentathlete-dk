@@ -17,7 +17,7 @@
 
 import { VIDEN_GUIDES_EN, CATEGORY_LABELS_EN } from "./viden-content-en";
 
-export type GuideCategory = "system" | "begreber" | "saeson";
+export type GuideCategory = "system" | "begreber" | "saeson" | "pro";
 
 export interface GuideSection {
   heading: string;
@@ -54,6 +54,7 @@ export const CATEGORY_LABELS: Record<GuideCategory, string> = {
   system: "NCAA-systemet",
   begreber: "Regler & begreber",
   saeson: "Sæson & events",
+  pro: "Vejen til pro",
 };
 
 const UPDATED = "2026-06-24";
@@ -719,6 +720,84 @@ export const VIDEN_GUIDES: VidenGuide[] = [
       { label: "NCSA. (2024). NCAA eliminates the NLI: What now?", url: "https://www.ncsasports.org/blog/ncaa-eliminates-nli" },
     ],
     updated: UPDATED,
+  },
+  {
+    slug: "vejen-til-pro-fodbold",
+    category: "pro",
+    title: "Vejen til pro i fodbold: MLS-draften og de andre veje fra college",
+    metaTitle: "Vejen til pro i fodbold: sådan fungerer MLS SuperDraft",
+    description:
+      "Sådan fungerer MLS SuperDraft, College Showcase og Generation adidas, og hvilke andre veje der fører fra college-fodbold til en professionel kontrakt.",
+    intro:
+      "College-fodbold i USA er for mange danske spillere en vej mod en professionel karriere. Den mest synlige indgang er MLS SuperDraft, hvor klubberne i Major League Soccer hvert år i december vælger spillere fra college. Men draften er kun én af flere veje.",
+    sections: [
+      {
+        heading: "MLS SuperDraft",
+        body: [
+          "Draften holdes hvert år i december, kort efter at college-sæsonen er slut, og har tre runder. Klubberne vælger i omvendt rækkefølge af sæsonens slutstilling, med slutspillet medregnet, så de svageste hold vælger først. Datoen står i vores [sæsonkalender](/ncaa-saesonkalender).",
+        ],
+      },
+      {
+        heading: "Hvem kan blive valgt",
+        body: [
+          "Valgbare er primært spillere, der er færdige med deres college-berettigelse, altså seniors og graduate students. Ligaen offentliggør listen over valgbare spillere i dagene før draften.",
+          "En sophomore eller junior kan kun komme med på én måde: hvis MLS skriver kontrakt med spilleren gennem Generation adidas-programmet inden draften. Kontrakten er med ligaen, og spilleren bliver derefter valgt i draften som alle andre.",
+        ],
+      },
+      {
+        heading: "College Showcase",
+        body: [
+          "Før draften holder MLS sit College Showcase, en lukket begivenhed over fire dage, hvor klubbernes trænerstabe ser de mest interessante collegespillere an. En invitation er et tegn på, at klubberne har spilleren på listen.",
+        ],
+      },
+      {
+        heading: "Dansk spiller i en amerikansk liga",
+        body: [
+          "Draften skelner ikke mellem amerikanere og udlændinge, men truppen gør. MLS-klubberne deler et fast antal internationale pladser, som kan byttes mellem klubberne. En spiller uden amerikansk statsborgerskab eller green card fylder en af dem, også når han kommer fra draften. Det kan gøre en dansker dyrere at vælge end en amerikaner på samme niveau.",
+        ],
+      },
+      {
+        heading: "Danskere i draften",
+        body: [
+          "Det er sket før. Niko Hansen fra Randers blev valgt som nummer ni i første runde i 2017 af Columbus Crew fra University of New Mexico. I 2020 valgte Atlanta United Patrick Nielsen fra Michigan State i første runde, og Toronto FC tog Simon Wæver fra Indiana i anden runde. Året før havde Toronto valgt Patrick Bunk-Andersen fra Clemson i tredje runde.",
+          "Eksemplerne viser også, at en draftplads ikke er en kontrakt: hverken Nielsen eller Wæver spillede for deres MLS-klubs førstehold.",
+        ],
+      },
+      {
+        heading: "Hvis man ikke bliver valgt",
+        body: [
+          "At blive forbigået i draften er ikke enden. Spillere kan skrive kontrakt med en klub uden at være draftet, også i MLS NEXT Pro, MLS' egen udviklingsliga fra 2022, og i USL. For de fleste danske spillere går vejen dog hjem eller til en anden europæisk klub, med en amerikansk universitetsgrad i baglommen.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Hvornår er MLS-draften?",
+        a: "Hvert år i december, kort efter at college-sæsonen er slut. Den præcise dato offentliggør MLS i november.",
+      },
+      {
+        q: "Kan en dansker blive draftet?",
+        a: "Ja. Niko Hansen, Patrick Nielsen, Simon Wæver og Patrick Bunk-Andersen er alle blevet valgt fra amerikanske colleges. En spiller uden amerikansk statsborgerskab eller green card fylder dog en international plads på klubbens trup.",
+      },
+      {
+        q: "Hvad er Generation adidas?",
+        a: "En ligakontrakt til de bedste spillere, der endnu har college-berettigelse tilbage. Det er den eneste vej ind i draften for en sophomore eller junior.",
+      },
+    ],
+    related: [
+      { label: "Fodbold i NCAA", href: "/fodbold" },
+      { label: "Transfer Portal forklaret", href: "/viden/transfer-portal" },
+      { label: "Redshirt og eligibility-år forklaret", href: "/viden/redshirt-og-eligibility" },
+    ],
+    sources: [
+      { label: "MLS. (2026, 9. november). MLS announces calendar of 2026-2027 offseason roster building events.", url: "https://www.mlssoccer.com/news/mls-announces-calendar-of-2026-2027-offseason-roster-building-events" },
+      { label: "MLS. (2026). Roster rules and regulations.", url: "https://www.mlssoccer.com/about/roster-rules-and-regulations" },
+      { label: "MLS NEXT Pro. About.", url: "https://mlsnextpro.com/about" },
+      { label: "Wikipedia. 2020 MLS SuperDraft.", url: "https://en.wikipedia.org/wiki/2020_MLS_SuperDraft" },
+      { label: "Wikipedia. Niko Hansen.", url: "https://en.wikipedia.org/wiki/Niko_Hansen" },
+      { label: "Clemson Tigers. (2019). Bunk-Andersen selected in third round of 2019 MLS SuperDraft.", url: "https://clemsontigers.com/bunk-andersen-selected-in-third-round-of-2019-mls-superdraft/" },
+    ],
+    updated: "2026-12-09",
   },
 ];
 

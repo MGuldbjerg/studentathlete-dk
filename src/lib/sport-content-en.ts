@@ -201,7 +201,7 @@ This matters in practice: the conference decides who you face every week, how fa
 
 College soccer is a real route into professional football, though not an automatic one. On the men's side the **MLS SuperDraft** still exists — the 2026 edition was held in December 2025 — but it is no longer the only door: clubs increasingly sign players directly, and being drafted guarantees no contract. On the women's side the picture changed fundamentally in 2024, when **the NWSL abolished its draft** in a new collective bargaining agreement and became the first major American league without one. Players now negotiate directly with clubs as free agents.
 
-For UK players the most common route is neither: back to the EFL, the National League or a European club, with an American degree behind them.
+For UK players the most common route is neither: back to the EFL, the National League or a European club, with an American degree behind them. How the draft works, and the routes around it: [Road to pro in soccer](/guides/road-to-pro-soccer).
 
 ### Worth knowing
 
