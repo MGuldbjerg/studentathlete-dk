@@ -11,11 +11,9 @@ your own worktree (`bash scripts/worktree.sh <name>`), never in the shared check
 
 ---
 
-## 📅 NCAA season calendar (2026-11-26) — PR, not deployed
-`/ncaa-season-calendar` · `/ncaa-saesonkalender` + own rows on each sport page; data and copy in
-`src/lib/season-calendar.ts`, SEO per `PLAN-seo-season-calendar.md` (approved). **Recurring:** swap in
-2027–28 data each July before the season starts. **GSC check 6–8 weeks after launch** (queries: ncaa
-calendar, ncaa championship dates 2027, when does college soccer start). DK guide links need a `pages` edit.
+## 📅 NCAA season calendar — LIVE (#116); data in `src/lib/season-calendar.ts`, swap in 2027–28 each July; GSC check task 2027-01-14
+## 🏁 Road to pro (2026-12-09) — soccer guides LIVE (#119), per `PLAN-seo-road-to-pro.md` (approved)
+`/guides/road-to-pro-soccer` listed; `/viden/vejen-til-pro-fodbold` live but NOT in the .dk hub/sitemap until a `pages` row (Mikkel's call), nor linked from fodbold (pages id 23). Next: MLS draft-watch articles by 14 Dec (texts in Mikkels eget/StudentAthlete.dk/Udkast/; insert into D1 only right before publishing — the nightly review deletes/auto-publishes drafts), UK basketball + American football guides Jan–Feb, draft dates in the season calendar.
 
 ## 🏅 Season-honours page (2026-11-09) — LIVE (UK soccer)
 
