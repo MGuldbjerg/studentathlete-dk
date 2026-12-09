@@ -13,7 +13,7 @@ your own worktree (`bash scripts/worktree.sh <name>`), never in the shared check
 
 ## 📅 NCAA season calendar — LIVE (#116); data in `src/lib/season-calendar.ts`, swap in 2027–28 each July; GSC check task 2027-01-14
 ## 🏁 Road to pro (2026-12-09) — soccer guides LIVE (#119), per `PLAN-seo-road-to-pro.md` (approved)
-`/guides/road-to-pro-soccer` listed; `/viden/vejen-til-pro-fodbold` live but NOT in the .dk hub/sitemap until a `pages` row (Mikkel's call), nor linked from fodbold (pages id 23). Next: MLS draft-watch articles by 14 Dec (texts in Mikkels eget/StudentAthlete.dk/Udkast/; insert into D1 only right before publishing — the nightly review deletes/auto-publishes drafts), UK basketball + American football guides Jan–Feb, draft dates in the season calendar.
+Both guides listed in their hubs and linked from the soccer/fodbold pages. The .dk guide is a `pages` row (slug vejen-til-pro-fodbold, category pro): edit it there, the code copy is only the fallback. Next: MLS draft-watch articles by 14 Dec (texts in Mikkels eget/StudentAthlete.dk/Udkast/; insert into D1 only right before publishing — the nightly review deletes/auto-publishes drafts), UK basketball + American football guides Jan–Feb, draft dates in the season calendar.
 
 ## 🏅 Season-honours page (2026-11-09) — LIVE (UK soccer)
 
