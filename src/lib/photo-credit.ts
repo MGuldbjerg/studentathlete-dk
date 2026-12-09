@@ -42,7 +42,19 @@ export interface PhotoCreditInput {
    * says what the permission email promises ("Stony Brook Athletics"). A line that
    * says anything else is the school's own wish and is left alone.
    */
-  schoolNames?: { official: string; credited: string } | null;
+  schoolNames?: {
+    official: string;
+    credited: string;
+    /**
+     * The school's own credit line (schools.photo_headshot_credit), when it asked for
+     * one. It is used verbatim — also when it happens to equal the default wording
+     * with the official name (Northern Michigan 2026-12-09: «credit Northern Michigan
+     * University Athletics») — and it replaces "{school} Athletics" on photos with no
+     * stored line, i.e. article photos (Millersville 2026-12-09: «Millersville
+     * University Athletic Communications»).
+     */
+    own?: string | null;
+  } | null;
   lang: string;
 }
 
@@ -87,10 +99,12 @@ export function photoCreditParts(input: PhotoCreditInput): PhotoCreditParts {
   const school = clean(input.schoolName);
   let stored = clean(input.creditLine).replace(/^(foto|photo)\s*:\s*/i, "");
   const names0 = input.schoolNames;
-  if (names0 && stored.toLowerCase() === `${clean(names0.official)} Athletics`.toLowerCase()) {
+  const own = clean(names0?.own).replace(/^(foto|photo)\s*:\s*/i, "");
+  if (names0 && stored.toLowerCase() === `${clean(names0.official)} Athletics`.toLowerCase()
+      && stored.toLowerCase() !== own.toLowerCase()) {
     stored = t("photo.school_credit", lang, { school: clean(names0.credited) });
   }
-  const schoolCredit = school ? t("photo.school_credit", lang, { school }) : "";
+  const schoolCredit = school ? own || t("photo.school_credit", lang, { school }) : "";
 
   // A stored line wins. For the default suggest-photos.ts writes ("Foto: Duke
   // Athletics") that is the same text; for a school's preferred line it is theirs.

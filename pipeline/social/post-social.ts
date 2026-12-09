@@ -168,6 +168,7 @@ interface QueuedRow {
   photo_source_url?: string | null;
   photo_school_permission?: string | null;
   photo_school_common_name?: string | null;
+  photo_school_credit?: string | null;
 }
 
 /** The site's articles of the last SHARE_WINDOW_DAYS with their social score (~70 rows). */

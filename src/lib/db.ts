@@ -131,6 +131,8 @@ export const ARTICLE_SELECT = `
   CASE WHEN a.photo_url IS NULL THEN NULL
        ELSE (SELECT ps.common_name FROM schools ps WHERE ps.name = a.photo_school LIMIT 1) END AS photo_school_common_name,
   CASE WHEN a.photo_url IS NULL THEN NULL
+       ELSE (SELECT ps.photo_headshot_credit FROM schools ps WHERE ps.name = a.photo_school LIMIT 1) END AS photo_school_credit,
+  CASE WHEN a.photo_url IS NULL THEN NULL
        ELSE (SELECT ps.photo_photographers FROM schools ps WHERE ps.name = a.photo_school LIMIT 1) END AS photo_school_photographers,
   CASE WHEN a.photo_url IS NULL THEN NULL
        ELSE (SELECT ps.photo_unnamed_ok FROM schools ps WHERE ps.name = a.photo_school LIMIT 1) END AS photo_school_unnamed_ok,
@@ -671,7 +673,7 @@ export async function getAthleteBySlug(slug: string, country?: string): Promise<
       .prepare(
         `SELECT a.*, s.slug AS school_slug, s.photo_permission AS school_photo_permission,
                 s.photo_photographers AS school_photo_photographers, s.photo_unnamed_ok AS school_photo_unnamed_ok,
-                s.common_name AS school_common_name,
+                s.common_name AS school_common_name, s.photo_headshot_credit AS school_photo_credit,
                 ${HAS_ARTICLE_SQL} AS has_article, ${hasStatsSql("a")} AS has_stats,
                 ${articleCountSql("a")} AS article_count
            FROM athletes a
@@ -703,7 +705,7 @@ export async function getArticleAthletes(articleId: number, country?: string): P
       .prepare(
         `SELECT a.*, s.slug AS school_slug, s.photo_permission AS school_photo_permission,
                 s.photo_photographers AS school_photo_photographers, s.photo_unnamed_ok AS school_photo_unnamed_ok,
-                s.common_name AS school_common_name
+                s.common_name AS school_common_name, s.photo_headshot_credit AS school_photo_credit
            FROM article_athletes aa
            JOIN athletes a ON a.id = aa.athlete_id
            LEFT JOIN schools s ON s.name = a.university

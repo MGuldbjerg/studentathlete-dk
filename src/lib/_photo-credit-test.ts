@@ -72,4 +72,17 @@ eq(photoCreditText({ schoolName: "Barry", creditLine: barry.credit, photographer
   "Photo: Michelle Murch · Barry Athletic Communications · Source", "Barry's line as readers see it");
 
 console.log(`\nphoto-credit: ${passed} passed, ${failed} failed.`);
+// A school's own credit line (schools.photo_headshot_credit) is used verbatim
+// (Northern Michigan / Millersville, 2026-12-09).
+const nmu = { official: "Northern Michigan University", credited: "Northern Michigan", own: "Northern Michigan University Athletics" };
+eq(photoCreditText({ schoolNames: nmu, creditLine: "Northern Michigan University Athletics", lang: "en" }),
+  "Photo: Northern Michigan University Athletics", "own line equal to the default wording is not shortened");
+eq(photoCreditText({ schoolNames: { ...nmu, own: null }, creditLine: "Northern Michigan University Athletics", lang: "en" }),
+  "Photo: Northern Michigan Athletics", "without an own line the default is still shortened");
+const mu = { official: "Millersville University", credited: "Millersville", own: "Millersville University Athletic Communications" };
+eq(photoCreditText({ photographer: "Jane Doe", schoolName: "Millersville", schoolNames: mu, sourceUrl: url, lang: "en" }),
+  "Photo: Jane Doe · Millersville University Athletic Communications · Source", "article photo: own line replaces {school} Athletics");
+eq(photoCreditText({ schoolName: "Millersville", schoolNames: { ...mu, own: "  " }, lang: "da" }),
+  "Foto: Millersville Athletics", "blank own line → default");
+
 if (failed > 0) process.exit(1);
