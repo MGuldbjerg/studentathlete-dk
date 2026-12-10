@@ -191,7 +191,7 @@ editing connector — a different thing.
    **WVU emailed by hand 26/11** (Adam Grossmann: photo credits + contacting Toby Mawer) → `asked`; never re-email at Big 12.
    Conditional states (#107, migration 087, enforced at read time): McKendree `athlete_list` (27
    named; a NEW UK/DK athlete there has no photo until Mikkel emails McKendree's SID and runs `--clear`;
-   `--status` lists them). Rockhurst `photographer_list` (Callie Knott + unnamed roster headshots).
+   `--status` lists them; since 10/12 photos-daily sends ONE Discord alert per new athlete with the `--clear` command — `athlete-list-alert.ts`, migration 091). Rockhurst `photographer_list` (Callie Knott + unnamed roster headshots).
 2. **Influxer merch links** — 104 verified stores live on profiles (#70); ~17 probable
    (transfers) + ~80 namesakes need his choice. `merch-clicks.ts` for the pitch.
 3. **Fanatics** — declined 28/10 (generic reasons). Appeal to partners@fanatics.com with traffic
