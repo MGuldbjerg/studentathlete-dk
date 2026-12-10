@@ -47,6 +47,17 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
 
+      # McKendree (athlete_list): one Discord message per new athlete who needs the
+      # school's approval by name. Their photo is already hidden; this is the reminder.
+      - name: Athlete-list alert
+        if: always()
+        run: npx tsx pipeline/photos/athlete-list-alert.ts
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+
       # Kun ved fejl. Forslagene er dashboard-elementer (admin → Fotos) og
       # taler for sig selv — samme princip som discover-daily.
       - name: Discord-notifikation ved fejl
