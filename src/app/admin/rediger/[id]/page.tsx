@@ -1,7 +1,12 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getArticleById, getFactSheetForArticle } from "@/lib/admin";
-import { getAllAthletes } from "@/lib/db";
+import {
+  getArticleAthleteLinks,
+  getArticleById,
+  getAthleteOption,
+  getAthleteOptions,
+  getFactSheetForArticle,
+} from "@/lib/admin";
 import { EditArticleForm } from "./EditArticleForm";
 import { FactSheetPanel } from "./FactSheetPanel";
 import { AdminArticleImage } from "@/components/admin/AdminArticleImage";
@@ -19,10 +24,18 @@ export default async function EditArticlePage({
   const article = await getArticleById(id);
   if (!article) notFound();
 
-  const [athletes, factSheet] = await Promise.all([
-    getAllAthletes(),
+  const [athletes, links, subject, factSheet] = await Promise.all([
+    getAthleteOptions(),
+    getArticleAthleteLinks(id),
+    article.athlete_id ? getAthleteOption(article.athlete_id) : Promise.resolve(null),
     article.story_id ? getFactSheetForArticle(id) : Promise.resolve(null),
   ]);
+  // Everyone already linked, other than the subject. Loaded with names from any
+  // country, so saving the form never drops a link the option list lacks.
+  const others = links
+    .filter((l) => l.id !== article.athlete_id)
+    .map(({ id: athleteId, name, sport, university }) => ({ id: athleteId, name, sport, university }));
+  const formProps = { article, athletes, subject, others };
 
   return (
     <main className="min-h-screen bg-surface">
@@ -59,7 +72,7 @@ export default async function EditArticlePage({
 
         {factSheet ? (
           <div className="grid gap-6 lg:grid-cols-[1fr_340px] items-start">
-            <EditArticleForm article={article} athletes={athletes} />
+            <EditArticleForm {...formProps} />
             <FactSheetPanel
               factSheetJson={factSheet.fact_sheet}
               factStatus={factSheet.fact_status}
@@ -68,7 +81,7 @@ export default async function EditArticlePage({
             />
           </div>
         ) : (
-          <EditArticleForm article={article} athletes={athletes} />
+          <EditArticleForm {...formProps} />
         )}
       </div>
     </main>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createArticle } from "@/lib/admin";
+import { createArticle, setArticleAthletes } from "@/lib/admin";
 import { isAdmin } from "@/lib/admin-auth";
+import { parseIdList } from "@/lib/athlete-search";
 
 export async function POST(req: NextRequest) {
   try {
@@ -8,13 +9,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Ikke autoriseret" }, { status: 401 });
     }
     const body = await req.json();
-    const { title, summary, content, article_type, author, athlete_id } = body as {
+    const { title, summary, content, article_type, author, athlete_id, other_athlete_ids } = body as {
       title: string;
       summary: string;
       content: string;
       article_type: string;
       author: string;
       athlete_id: number | null;
+      other_athlete_ids?: unknown;
     };
 
     if (!title?.trim() || !content?.trim()) {
@@ -29,6 +31,13 @@ export async function POST(req: NextRequest) {
       author: author?.trim() || "StudentAthlete.dk",
       athlete_id: athlete_id || null,
     });
+
+    // The subject and everyone else named in the article → article_athletes,
+    // which puts the article on each athlete's profile.
+    const others = parseIdList(other_athlete_ids) ?? [];
+    if (id && (athlete_id || others.length > 0)) {
+      await setArticleAthletes(id, athlete_id || null, others);
+    }
 
     return NextResponse.json({ success: true, id });
   } catch (err) {

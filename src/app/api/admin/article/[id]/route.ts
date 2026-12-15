@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { updateArticle } from "@/lib/admin";
+import { setArticleAthletes, updateArticle } from "@/lib/admin";
 import { isAdmin } from "@/lib/admin-auth";
+import { parseIdList } from "@/lib/athlete-search";
 
 export async function PUT(
   req: NextRequest,
@@ -25,6 +26,7 @@ export async function PUT(
       author_role?: string | null;
       correction_note?: string | null;
       athlete_id?: number | null;
+      other_athlete_ids?: unknown;
       featured?: number;
     };
 
@@ -43,6 +45,14 @@ export async function PUT(
       athlete_id: body.athlete_id,
       featured: body.featured,
     });
+
+    // The form sends the subject and the full list of other athletes together;
+    // only then are the article_athletes rows replaced. A client that sends
+    // neither (or only one) leaves the links as they are.
+    const others = parseIdList(body.other_athlete_ids);
+    if (others !== undefined && body.athlete_id !== undefined) {
+      await setArticleAthletes(id, body.athlete_id || null, others);
+    }
     return NextResponse.json({ success: true });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Serverfejl";

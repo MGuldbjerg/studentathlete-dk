@@ -3,13 +3,14 @@
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { MarkdownToolbar } from "@/components/ui/MarkdownToolbar";
-import type { Athlete } from "@/lib/types";
+import { AthleteMultiPicker, AthletePicker } from "@/components/admin/AthletePicker";
+import type { AthleteOption } from "@/lib/athlete-search";
 import { ARTICLE_TYPE_LABELS } from "@/lib/types";
 
 export function NewArticleForm({
   athletes,
 }: {
-  athletes: Athlete[];
+  athletes: AthleteOption[];
 }) {
   const router = useRouter();
   const [title, setTitle] = useState("");
@@ -17,7 +18,8 @@ export function NewArticleForm({
   const [content, setContent] = useState("");
   const [articleType, setArticleType] = useState("news");
   const [author, setAuthor] = useState("StudentAthlete.dk");
-  const [athleteId, setAthleteId] = useState<number | null>(null);
+  const [athlete, setAthlete] = useState<AthleteOption | null>(null);
+  const [others, setOthers] = useState<AthleteOption[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -41,7 +43,8 @@ export function NewArticleForm({
           content,
           article_type: articleType,
           author: author.trim(),
-          athlete_id: athleteId,
+          athlete_id: athlete?.id ?? null,
+          other_athlete_ids: others.map((o) => o.id),
         }),
       });
 
@@ -113,19 +116,27 @@ export function NewArticleForm({
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-muted mb-1">Tilknyttet atlet</label>
-        <select
-          value={athleteId ?? ""}
-          onChange={(e) => setAthleteId(e.target.value ? parseInt(e.target.value, 10) : null)}
-          className={inputClass}
-        >
-          <option value="">Ingen atlet</option>
-          {athletes.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name} — {a.sport}, {a.university}
-            </option>
-          ))}
-        </select>
+        <label className="block text-xs font-semibold text-muted mb-1">
+          Tilknyttet atlet (artiklens hovedperson — bestemmer sportssektionen)
+        </label>
+        <AthletePicker
+          options={athletes}
+          value={athlete}
+          onChange={setAthlete}
+          exclude={others.map((o) => o.id)}
+        />
+      </div>
+
+      <div>
+        <label className="block text-xs font-semibold text-muted mb-1">
+          Andre atleter i artiklen (artiklen vises også på deres profiler)
+        </label>
+        <AthleteMultiPicker
+          options={athletes}
+          value={others}
+          onChange={setOthers}
+          exclude={athlete ? [athlete.id] : []}
+        />
       </div>
 
       <div>

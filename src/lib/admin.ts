@@ -18,6 +18,8 @@ import {
 import type { Article, Athlete } from "./types";
 import { siteDefaults, SETTING_KEYS, settingScope, GLOBAL_SCOPE } from "./site-content";
 import { contentCountry } from "./site-server";
+import { articleAthleteRows, type AthleteOption } from "./athlete-search";
+import { MOCK_ATHLETES } from "./mock-data";
 import { HARVEST_INSERT_SQL, harvestRows } from "./athlete-events";
 import {
   ADDITION_PARENT_SQL,
@@ -546,6 +548,88 @@ export async function createArticle(fields: {
     .bind(slug)
     .first();
   return (r as { id: number })?.id ?? 0;
+}
+
+// ─── Athletes linked to an article (admin forms) ────────────────────────────
+
+/**
+ * Every active athlete of the admin's current country, four columns only, for
+ * the type-to-search picker (athlete-search.ts). One read of the country's
+ * active rows per form load (idx_athletes_country_active_sport), no a.*.
+ */
+export async function getAthleteOptions(): Promise<AthleteOption[]> {
+  const db = await getDB();
+  if (!db) {
+    // Local dev without D1: the same mock rows the public pages fall back to.
+    return MOCK_ATHLETES
+      .filter((a) => a.active === 1)
+      .map(({ id, name, sport, university }) => ({ id, name, sport, university }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+  const r = await db
+    .prepare(
+      `SELECT id, name, sport, university FROM athletes
+        WHERE home_country = ? AND active = 1 ORDER BY name`,
+    )
+    .bind(await contentCountry())
+    .all();
+  return (r.results ?? []) as unknown as AthleteOption[];
+}
+
+/**
+ * The athletes an article is linked to, ANY country and active or not, so the
+ * edit form can show (and keep) a link the option list doesn't contain.
+ */
+export async function getArticleAthleteLinks(
+  articleId: number,
+): Promise<Array<AthleteOption & { role: string }>> {
+  const db = await getDB();
+  if (!db) return [];
+  const r = await db
+    .prepare(
+      `SELECT a.id, a.name, a.sport, a.university, aa.role
+         FROM article_athletes aa JOIN athletes a ON a.id = aa.athlete_id
+        WHERE aa.article_id = ?
+        ORDER BY (aa.role = 'primary') DESC, a.name`,
+    )
+    .bind(articleId)
+    .all();
+  return (r.results ?? []) as unknown as Array<AthleteOption & { role: string }>;
+}
+
+/** A single athlete as a picker option (the subject, when it isn't in the list). */
+export async function getAthleteOption(id: number): Promise<AthleteOption | null> {
+  const db = await getDB();
+  if (!db) return null;
+  const r = await db
+    .prepare("SELECT id, name, sport, university FROM athletes WHERE id = ?")
+    .bind(id)
+    .first();
+  return (r as AthleteOption | null) ?? null;
+}
+
+/**
+ * Replace an article's article_athletes rows: the subject as 'primary', the
+ * others as 'featured'. One batch, so a failure leaves the old links intact.
+ * These rows put the article on each athlete's profile and give it a fact
+ * card per athlete (getArticleAthletes in db.ts).
+ */
+export async function setArticleAthletes(
+  articleId: number,
+  primaryId: number | null,
+  otherIds: number[],
+): Promise<void> {
+  const db = await getDB();
+  if (!db) return;
+  const rows = articleAthleteRows(primaryId, otherIds);
+  await db.batch([
+    db.prepare("DELETE FROM article_athletes WHERE article_id = ?").bind(articleId),
+    ...rows.map((row) =>
+      db
+        .prepare("INSERT INTO article_athletes (article_id, athlete_id, role) VALUES (?, ?, ?)")
+        .bind(articleId, row.athlete_id, row.role),
+    ),
+  ]);
 }
 
 // ─── Stilguide (style_corrections) ──────────────────────────────────────────
