@@ -1,11 +1,10 @@
-import { notFound } from "next/navigation";
-import Link from "next/link";
-import { getAllAthletes } from "@/lib/db";
+import Link from "next/link";
+import { getAthleteOptions } from "@/lib/admin";
 import { NewArticleForm } from "./NewArticleForm";
 
 export default async function NewArticlePage() {
 
-  const athletes = await getAllAthletes();
+  const athletes = await getAthleteOptions();
 
   return (
     <main className="min-h-screen bg-surface">

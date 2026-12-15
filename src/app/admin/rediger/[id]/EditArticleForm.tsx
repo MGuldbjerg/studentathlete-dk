@@ -2,15 +2,23 @@
 
 import { useState, useRef } from "react";
 import { MarkdownToolbar } from "@/components/ui/MarkdownToolbar";
-import type { Article, Athlete } from "@/lib/types";
+import { AthleteMultiPicker, AthletePicker } from "@/components/admin/AthletePicker";
+import type { AthleteOption } from "@/lib/athlete-search";
+import type { Article } from "@/lib/types";
 import { ARTICLE_TYPE_LABELS } from "@/lib/types";
 
 export function EditArticleForm({
   article,
   athletes,
+  subject,
+  others: initialOthers,
 }: {
   article: Article;
-  athletes: Athlete[];
+  athletes: AthleteOption[];
+  /** The article's athlete_id as an option (null = none). */
+  subject: AthleteOption | null;
+  /** Everyone else in article_athletes. */
+  others: AthleteOption[];
 }) {
   const [title, setTitle] = useState(article.title);
   const [summary, setSummary] = useState(article.summary ?? "");
@@ -19,7 +27,8 @@ export function EditArticleForm({
   const [author, setAuthor] = useState(article.author ?? "");
   const [authorRole, setAuthorRole] = useState(article.author_role ?? "");
   const [correctionNote, setCorrectionNote] = useState(article.correction_note ?? "");
-  const [athleteId, setAthleteId] = useState<number | null>(article.athlete_id);
+  const [athlete, setAthlete] = useState<AthleteOption | null>(subject);
+  const [others, setOthers] = useState<AthleteOption[]>(initialOthers);
   const [featured, setFeatured] = useState(article.featured === 1);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [saving, setSaving] = useState(false);
@@ -83,7 +92,8 @@ export function EditArticleForm({
           author: author.trim(),
           author_role: authorRole || null,
           correction_note: correctionNote.trim() || null,
-          athlete_id: athleteId,
+          athlete_id: athlete?.id ?? null,
+          other_athlete_ids: others.map((o) => o.id),
           featured: featured ? 1 : 0,
         }),
       });
@@ -170,19 +180,27 @@ export function EditArticleForm({
 
       {/* Atlet-kobling */}
       <div>
-        <label className="block text-xs font-semibold text-muted mb-1">Tilknyttet atlet</label>
-        <select
-          value={athleteId ?? ""}
-          onChange={(e) => setAthleteId(e.target.value ? parseInt(e.target.value, 10) : null)}
-          className={inputClass}
-        >
-          <option value="">Ingen atlet</option>
-          {athletes.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name} — {a.sport}, {a.university}
-            </option>
-          ))}
-        </select>
+        <label className="block text-xs font-semibold text-muted mb-1">
+          Tilknyttet atlet (artiklens hovedperson — bestemmer sportssektionen)
+        </label>
+        <AthletePicker
+          options={athletes}
+          value={athlete}
+          onChange={setAthlete}
+          exclude={others.map((o) => o.id)}
+        />
+      </div>
+
+      <div>
+        <label className="block text-xs font-semibold text-muted mb-1">
+          Andre atleter i artiklen (artiklen vises også på deres profiler)
+        </label>
+        <AthleteMultiPicker
+          options={athletes}
+          value={others}
+          onChange={setOthers}
+          exclude={athlete ? [athlete.id] : []}
+        />
       </div>
 
       {/* Indhold */}
