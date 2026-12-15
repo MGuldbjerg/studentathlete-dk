@@ -13,7 +13,7 @@ your own worktree (`bash scripts/worktree.sh <name>`), never in the shared check
 
 ## 📅 NCAA season calendar — LIVE (#116); data in `src/lib/season-calendar.ts`, swap in 2027–28 each July; GSC check task 2027-01-14
 ## 🏁 Road to pro (2026-12-09) — soccer guides LIVE (#119), per `PLAN-seo-road-to-pro.md` (approved)
-Both guides listed in their hubs and linked from the soccer/fodbold pages. The .dk guide is a `pages` row (slug vejen-til-pro-fodbold, category pro): edit it there, the code copy is only the fallback. Next: MLS draft-watch articles by 14 Dec (texts in Mikkels eget/StudentAthlete.dk/Udkast/; insert into D1 only right before publishing — the nightly review deletes/auto-publishes drafts), UK basketball + American football guides Jan–Feb, draft dates in the season calendar.
+Both guides listed in their hubs and linked from the soccer/fodbold pages. The .dk guide is a `pages` row (slug vejen-til-pro-fodbold, category pro): edit it there, the code copy is only the fallback. MLS draft watch 2027 (2026-12-15): covers only Showcase invitees (Mikkel). DK article 1437 LIVE (Møller-Jensen, Landsperg; no athletes linked yet). UK article 1438 (Moloney, athlete linked) was a draft with a cloud-review `reject` (hand-written, no pipeline source): publish it from /admin or the 01:00 run deletes it. Photos: none cleared (schools only "asked"; Sidearm terms forbid reuse), so cards. Admin forms got a searchable athlete picker + "other athletes" → article_athletes (#120, deployed). Next: follow-up on 21 Dec draft results, UK basketball + American football guides Jan–Feb, draft dates in the season calendar.
 
 ## 🏅 Season-honours page (2026-11-09) — LIVE (UK soccer)
 
