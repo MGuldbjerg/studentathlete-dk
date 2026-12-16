@@ -115,13 +115,17 @@ export function hasPhotographerPlaceholder(line: string | null | undefined): boo
 export function fillCreditTemplate(line: string, photographer: string | null | undefined): string {
   if (!hasPhotographerPlaceholder(line)) return clean(line);
   const name = clean(photographer);
-  if (name) return clean(line.split(PHOTOGRAPHER_PLACEHOLDER).join(name));
   const sep = String.raw`\s*[-–—/·|,]\s*`;
   const ph = String.raw`\{photographer\}`;
-  return clean(line
+  const rest = clean(line
     .replace(new RegExp(`${ph}${sep}`, "g"), "")
     .replace(new RegExp(`${sep}${ph}`, "g"), "")
     .split(PHOTOGRAPHER_PLACEHOLDER).join(""));
+  // A school's own caption may already carry the rest of the line (Bowling Green:
+  // «Photo by: Drake Harlett, BGSU Athletics»): then the name alone, not the school twice.
+  if (name && rest && name.toLowerCase().includes(rest.toLowerCase())) return name;
+  if (name) return clean(line.split(PHOTOGRAPHER_PLACEHOLDER).join(name));
+  return rest;
 }
 
 export function photoCreditParts(input: PhotoCreditInput): PhotoCreditParts {

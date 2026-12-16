@@ -5,7 +5,7 @@
  * whole roster's headshots plus news photos, each image object pointing at its url and
  * creditName by index, and the same image may appear twice (once with no credit).
  */
-import { headshotPhotographer, imagePath } from "./headshot-photographer";
+import { decodeEntities, headshotCreditInfo, headshotPhotographer, imagePath, isRightsNotice } from "./headshot-photographer";
 
 let passed = 0;
 let failed = 0;
@@ -50,6 +50,31 @@ eq(headshotPhotographer(html, resize("/images/2026/1/1/disputed.jpg")), null, "t
 eq(headshotPhotographer(html, resize("/images/2020/1/1/elsewhere.jpg")), null, "image not on the page → null, not some other photo's credit");
 eq(headshotPhotographer("<html>no payload</html>", resize("/images/2025/8/27/Herbie_Johnson_Headshot.jpg")), null, "no payload → null");
 eq(headshotPhotographer(page("not json") .replace('"not json"', "{broken"), resize("/images/2025/8/27/Herbie_Johnson_Headshot.jpg")), null, "broken payload → null");
+
+// Bowling Green, 2026-12-16: a copyright notice where a name should be.
+const bg = page([
+  { data: 1 },
+  "/images/2026/8/17/Christensen_Mads_5_080326BrianDempsey.jpg",  // 1
+  "ALL RIGHTS RESERVED &amp; COPYRIGHT BY GLASS CITY PHOTOGRAPY LLC", // 2
+  { url: 1, creditName: 2 },
+  "/images/2026/1/1/both.jpg",                                       // 4
+  "Drake Harlett, BGSU Athletics",                                   // 5
+  { url: 4, creditName: 5 },
+  { url: 4, creditName: 2 },
+  "/images/2026/1/1/amp.jpg",                                        // 8
+  "Smith &amp; Jones Photo",                                         // 9
+  { url: 8, creditName: 9 },
+]);
+const mads = resize("/images/2026/8/17/Christensen_Mads_5_080326BrianDempsey.jpg");
+eq(headshotCreditInfo(bg, mads), { photographer: null, rightsNotice: "ALL RIGHTS RESERVED & COPYRIGHT BY GLASS CITY PHOTOGRAPY LLC" },
+  "copyright notice → no photographer, notice returned decoded");
+eq(headshotPhotographer(bg, mads), null, "a notice is never stored as a photographer");
+eq(headshotCreditInfo(bg, resize("/images/2026/1/1/both.jpg")), { photographer: null, rightsNotice: "ALL RIGHTS RESERVED & COPYRIGHT BY GLASS CITY PHOTOGRAPY LLC" },
+  "a name next to a notice → still held back");
+eq(headshotPhotographer(bg, resize("/images/2026/1/1/amp.jpg")), "Smith & Jones Photo", "entities decoded in a real name");
+eq(isRightsNotice("© 2026 Jane Doe"), true, "© is a notice");
+eq(isRightsNotice("Christina Leung"), false, "a name is not");
+eq(decodeEntities("A &amp; B &#39;C&#39;"), "A & B 'C'", "entities");
 
 console.log(`\nheadshot-photographer: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);
