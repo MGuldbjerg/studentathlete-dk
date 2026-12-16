@@ -1,5 +1,5 @@
 /** Platforms the header has an icon for (src/components/SocialLinks.tsx). */
-export type SocialPlatform = "instagram" | "facebook" | "threads" | "bluesky";
+export type SocialPlatform = "instagram" | "facebook" | "threads" | "bluesky" | "youtube";
 
 /**
  * Kontrakten for et land. Alt der adskiller ét nationalt site fra et andet skal
@@ -28,9 +28,9 @@ export interface CountryProfile {
   demonym: string;
   contactEmail: string;
   /**
-   * The site's own channels, linked from the header in this order. Only accounts
-   * that are in use. Required, not defaulted: a new country must list its own
-   * accounts (or []), never inherit another country's.
+   * The site's own channels, linked from the header in this order.
+   * Required, not defaulted: a new country must list its own accounts (or []),
+   * never inherit another country's.
    */
   socialLinks: { platform: SocialPlatform; url: string }[];
   /** Byer der udpeger en atlet som hjemmehørende (hele ord, med lokale tegn). */
