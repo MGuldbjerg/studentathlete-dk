@@ -190,6 +190,35 @@ async function athleteAliasRedirect(req: NextRequest): Promise<URL | null> {
 }
 
 /**
+ * A merged school's old slug (school_aliases, migration 092) → 301 to the school
+ * that is left, on /skoler/ and /schools/ alike. Same reasoning and cost as the
+ * athlete aliases above; fails open.
+ */
+async function schoolAliasRedirect(req: NextRequest): Promise<URL | null> {
+  const m = /^\/(skoler|schools)\/([^/]+)\/?$/.exec(req.nextUrl.pathname);
+  if (!m) return null;
+  const slug = decodeURIComponent(m[2]);
+  try {
+    const { env } = await getCloudflareContext({ async: true });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = (env as any).DB;
+    if (!db) return null;
+    const row = (await db
+      .prepare(
+        `SELECT s.slug FROM school_aliases al
+         JOIN schools s ON s.id = al.school_id
+         WHERE al.slug = ?`,
+      )
+      .bind(slug)
+      .first()) as { slug: string } | null;
+    if (!row?.slug || row.slug === slug) return null;
+    return new URL(`/${m[1]}/${row.slug}`, req.nextUrl.origin);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Nedlagte stier der skal føre et sted hen permanent. Samme begrundelse som
  * atlet-aliasserne ovenfor: et redirect() inde i siden når aldrig at sætte
  * statuskoden, fordi loading.tsx allerede har streamet en 200 — Next falder da
@@ -269,6 +298,8 @@ export async function middleware(req: NextRequest) {
 
   const alias = await athleteAliasRedirect(req);
   if (alias) return NextResponse.redirect(alias, 301);
+  const schoolAlias = await schoolAliasRedirect(req);
+  if (schoolAlias) return NextResponse.redirect(schoolAlias, 301);
 
   // Sektionsstier på sitets eget sprog (se localizedRoute).
   const localized = localizedRoute(req, siteFromHost(host).language);
