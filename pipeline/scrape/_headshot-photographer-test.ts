@@ -83,5 +83,11 @@ eq(headshotCreditInfo(wire, resize("/images/2026/2/2/w.jpg")), { photographer: n
 eq(isRightsNotice("Christina Leung"), false, "a name is not");
 eq(decodeEntities("A &amp; B &#39;C&#39;"), "A & B 'C'", "entities");
 
+// Radford story photo, 2026-12-16: the name is in creditText, creditName is null.
+const rad = page([{ data: 1 }, "/images/2026/11/3/M2R-7.jpg", "Matthew Maldonado", null, { url: 1, creditText: 2, creditName: 3 },
+  "/images/2026/1/1/same.jpg", "Jane Doe", { url: 5, creditText: 6, creditName: 6 }]);
+eq(headshotPhotographer(rad, resize("/images/2026/11/3/M2R-7.jpg")), "Matthew Maldonado", "creditText is read");
+eq(headshotPhotographer(rad, resize("/images/2026/1/1/same.jpg")), "Jane Doe", "same name in both fields → one name");
+
 console.log(`\nheadshot-photographer: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);
