@@ -1,3 +1,6 @@
+/** Platforms the header has an icon for (src/components/SocialLinks.tsx). */
+export type SocialPlatform = "instagram" | "facebook" | "threads" | "bluesky";
+
 /**
  * Kontrakten for et land. Alt der adskiller ét nationalt site fra et andet skal
  * kunne udtrykkes her — kan noget ikke det, hører det til i motoren.
@@ -24,6 +27,12 @@ export interface CountryProfile {
    */
   demonym: string;
   contactEmail: string;
+  /**
+   * The site's own channels, linked from the header in this order. Only accounts
+   * that are in use. Required, not defaulted: a new country must list its own
+   * accounts (or []), never inherit another country's.
+   */
+  socialLinks: { platform: SocialPlatform; url: string }[];
   /** Byer der udpeger en atlet som hjemmehørende (hele ord, med lokale tegn). */
   cities: string[];
   /**

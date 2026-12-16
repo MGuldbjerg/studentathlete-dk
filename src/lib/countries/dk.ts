@@ -169,6 +169,11 @@ export const dk: CountryProfile = {
   nationalityName: "Denmark",
   demonym: "danske",
   contactEmail: "info@studentathlete.dk",
+  // No Facebook: the Danish page has not been posted to since 2026-09-04.
+  socialLinks: [
+    { platform: "instagram", url: "https://www.instagram.com/studentathlete.dk/" },
+    { platform: "bluesky", url: "https://bsky.app/profile/studentathlete.dk" },
+  ],
   cities,
   cityAliases,
   countryMarkers: ["Denmark", "Danmark"],
