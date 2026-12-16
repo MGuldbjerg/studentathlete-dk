@@ -100,6 +100,25 @@ The fetch tool returns empty shells on Sidearm athletics sites. Use
 `curl -sL -A "Mozilla/5.0" https://<site>/staff-directory` and parse the raw HTML
 (emails are built from JS `firstHalf`/`secondHalf` in the name's row). Harvard and
 Yale keep emails out of the HTML. **Never infer an address from a pattern.**
+Nuxt-era Sidearm pages hold staff in `__NUXT_DATA__` with `emailUsername` + `emailDomain`
+(`email` is empty). WMT sites (Michigan, Arizona, Kentucky …) put plain text in the page; a
+few link a separate media-relations page. Pick the head of athletic communications.
+
+### Article photo upload
+`npx tsx pipeline/photos/article-photo.ts --set <id> --image <url> --source <page> --school "X" [--photographer "Name"] [--dry]`
+prints EXIF Artist/Copyright (name the photographer from it), compresses to ≤1200 px
+mozjpeg q80, puts `photos/article-<id>.jpg` in R2 and sets the article's photo columns.
+`--recompress [--dry]` re-encodes stored photos in place when it saves ≥10% (done 16/12:
+60 photos, 21.2 MB → 7.8 MB). Never upload an article photo by hand.
+
+### Photo-permission outreach run
+Never one long script that sleeps between batches: WSL shuts down and kills it (the 8/12
+runs died at batch 4/6 and 10/17). Use a step script that sends ONE batch per call when the
+last batch is ≥6 h old, called by the systemd user timer `outreach-step.timer` every 30 min
+(`~/studentathlete-private/outreach-2026-12-16.sh`, state + log beside it). It runs only
+while WSL is up (no linger) and resumes by itself; `--send` skips schools already asked, so
+a cut-short batch is safe to rerun. Stop: `systemctl --user disable --now outreach-step.timer`.
+For a new run: copy the script, new BATCHES and state file, point the service at it.
 
 ### Diagnose a failed workflow
 The Discord alert already names the failed step (`.github/actions/notify-failure` — every
