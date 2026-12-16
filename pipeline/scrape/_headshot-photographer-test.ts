@@ -5,7 +5,7 @@
  * whole roster's headshots plus news photos, each image object pointing at its url and
  * creditName by index, and the same image may appear twice (once with no credit).
  */
-import { decodeEntities, headshotCreditInfo, headshotPhotographer, imagePath, isRightsNotice } from "./headshot-photographer";
+import { decodeEntities, headshotCreditInfo, headshotPhotographer, imagePath, isRightsNotice, photographerFromNotice } from "./headshot-photographer";
 
 let passed = 0;
 let failed = 0;
@@ -66,13 +66,20 @@ const bg = page([
   { url: 8, creditName: 9 },
 ]);
 const mads = resize("/images/2026/8/17/Christensen_Mads_5_080326BrianDempsey.jpg");
-eq(headshotCreditInfo(bg, mads), { photographer: null, rightsNotice: "ALL RIGHTS RESERVED & COPYRIGHT BY GLASS CITY PHOTOGRAPY LLC" },
-  "copyright notice → no photographer, notice returned decoded");
-eq(headshotPhotographer(bg, mads), null, "a notice is never stored as a photographer");
+eq(headshotCreditInfo(bg, mads), { photographer: "Glass City Photograpy", rightsNotice: "ALL RIGHTS RESERVED & COPYRIGHT BY GLASS CITY PHOTOGRAPY LLC" },
+  "copyright notice → the holder it names is credited (Mikkel 2026-12-16), notice kept for the log");
+eq(headshotPhotographer(bg, mads), "Glass City Photograpy", "the notice itself is never the photographer, the holder's name is");
 eq(headshotCreditInfo(bg, resize("/images/2026/1/1/both.jpg")), { photographer: null, rightsNotice: "ALL RIGHTS RESERVED & COPYRIGHT BY GLASS CITY PHOTOGRAPY LLC" },
   "a name next to a notice → still held back");
 eq(headshotPhotographer(bg, resize("/images/2026/1/1/amp.jpg")), "Smith & Jones Photo", "entities decoded in a real name");
 eq(isRightsNotice("© 2026 Jane Doe"), true, "© is a notice");
+eq(photographerFromNotice("© 2026 Jane Doe"), "Jane Doe", "© year name");
+eq(photographerFromNotice("Copyright 2025 Smith Photo, Inc."), "Smith Photo", "company suffix dropped");
+eq(photographerFromNotice("ALL RIGHTS RESERVED"), null, "no holder → null");
+eq(photographerFromNotice("© 2026 Getty Images"), null, "wire agency → never credited this way");
+eq(photographerFromNotice("Copyright USA TODAY Sports"), null, "wire agency (USA TODAY) → null");
+const wire = page([{ data: 1 }, "/images/2026/2/2/w.jpg", "© 2026 Getty Images", { url: 1, creditName: 2 }]);
+eq(headshotCreditInfo(wire, resize("/images/2026/2/2/w.jpg")), { photographer: null, rightsNotice: "© 2026 Getty Images" }, "wire photo → held back");
 eq(isRightsNotice("Christina Leung"), false, "a name is not");
 eq(decodeEntities("A &amp; B &#39;C&#39;"), "A & B 'C'", "entities");
 
