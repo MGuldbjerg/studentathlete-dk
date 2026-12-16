@@ -90,6 +90,7 @@ Every experiment: own `?source=` tag, ≥ 4 weeks, one metric fixed in advance.
   Open: 42 feeds still dead (21 HTTP 403); repair-feeds' swaps for Marymount, Alice Lloyd, Brescia NOT applied.
 
 ## 📸 Article photos (2026-11-05) — LIVE, first one by hand
+- **Upload with `pipeline/photos/article-photo.ts --set <id> --image <url> --source <page> --school "X" [--photographer "Name"]`** (16/12, 697f7e3): prints EXIF Artist/Copyright, compresses to ≤1200 px mozjpeg q80, puts `photos/article-<id>.jpg`, sets the photo columns. All 60 stored photos recompressed 16/12: 21.2 MB → 7.8 MB (`--recompress`, idempotent).
 
 - Migration 085: `articles.photo_url/photo_photographer/photo_school/photo_source_url`. The article
   hero shows the photo + «Photo: {photographer} · {School} Athletics · Source» when the school's
@@ -188,6 +189,7 @@ editing connector — a different thing.
    profiles; article first) incl. our social posts of what we publish (posts carry the credit, d5cf9b5).
    Newberry/Hofstra said yes to the old article-only, site-only wording: ARTICLE PHOTOS, SITE ONLY
    until Mikkel's follow-up (later) confirms profiles + social; then record it with `--respond`.
+   **D1 contacts complete 16/12:** of 343 D1 schools with athletes, 164 asked + 170 have a contact ready (40 found 16/12 from staff directories, local `contacts/d1-missing-2026-12-16.csv`, head of athletic communications picked). Not yet sent: Mikkel decides when (his rule: lower divisions first). 9 D1 «schools» are DUPLICATE rows of an existing school (athletes split between two rows, e.g. «State University of New York at Albany» #893 vs «University at Albany» #15; also Indiana Bloomington #788, Saint Bonaventure #868, The Ohio State #914, UC Davis #293, UIUC #964, UNC #3, Vermont #7, UT Austin #925, Penn State #4/#916) → a grant on the main row does not reach the duplicate's athletes until the rows are merged.
    **WVU emailed by hand 26/11** (Adam Grossmann: photo credits + contacting Toby Mawer) → `asked`; never re-email at Big 12.
    Conditional states (#107, migration 087, enforced at read time): McKendree `athlete_list` (27
    named; a NEW UK/DK athlete there has no photo until Mikkel emails McKendree's SID and runs `--clear`;
