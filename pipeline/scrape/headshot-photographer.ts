@@ -3,8 +3,8 @@
  *
  * Sidearm's Nuxt sites (usfdons.com and others) ship every image with its metadata
  * in the page's `__NUXT_DATA__` payload: a flat JSON array where objects hold indexes
- * into the array. An image object carries `url` and `creditName`; the caption the page
- * shows («Photo by: Christina Leung») comes from that `creditName`.
+ * into the array. An image object carries `url` and `creditName` or `creditText`; the caption
+ * the page shows («Photo by: Christina Leung») comes from that field.
  *
  * The same page also lists the whole roster's headshots and its news photos, so the
  * credit is read only from objects that point at THIS image's path, never from the
@@ -107,15 +107,18 @@ export function headshotCreditInfo(html: string, imageUrl: string): HeadshotCred
   const at = (v: unknown): unknown => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < data.length ? data[v] : undefined);
   const names = new Set<string>();
   for (const o of data) {
-    if (!o || typeof o !== "object" || Array.isArray(o) || !("creditName" in o)) continue;
+    // Sidearm uses two fields: `creditName` (roster headshots, USF) and `creditText`
+    // (story photos, Radford 2026-12-16: «Matthew Maldonado»). Either may be empty.
+    if (!o || typeof o !== "object" || Array.isArray(o) || !("creditName" in o || "creditText" in o)) continue;
     const obj = o as Record<string, unknown>;
     const pointsHere = Object.values(obj).some((v) => {
       const s = at(v);
       return typeof s === "string" && imagePath(s) === path;
     });
     if (!pointsHere) continue;
-    const name = at(obj.creditName);
-    if (typeof name === "string" && name.trim()) names.add(decodeEntities(name).replace(/\s+/g, " ").trim());
+    for (const name of [at(obj.creditName), at(obj.creditText)]) {
+      if (typeof name === "string" && name.trim()) names.add(decodeEntities(name).replace(/\s+/g, " ").trim());
+    }
   }
   const notices = [...names].filter(isRightsNotice);
   const people = [...names].filter((n) => !isRightsNotice(n));
