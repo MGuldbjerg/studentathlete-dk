@@ -7,6 +7,8 @@
  * Kredit forudfyldes "Foto: <University> Athletics" (korrekt for roster-fotos;
  * Mikkel kan rette i admin før godkendelse) — eller skolens egen headshot-kredit
  * og fotograf, når den har bedt om en (schools.photo_headshot_*, migration 089).
+ * Fotografen læses fra siden selv, når den navngiver én for netop dette billede
+ * (headshot-photographer.ts); en kreditlinje med {photographer} udfyldes med den.
  *
  * Kør:  npx tsx pipeline/scrape/suggest-photos.ts
  *       npx tsx pipeline/scrape/suggest-photos.ts --dry-run --limit 10
@@ -18,6 +20,7 @@ import { pipelineUserAgent } from "../../src/lib/site";
 import { siteCountrySql } from "../../src/lib/countries";
 import { photoAllowedSql } from "../../src/lib/photo-permission";
 import { headshotCredit } from "../../src/lib/photo-credit";
+import { headshotPhotographer } from "./headshot-photographer";
 interface AthleteRow {
   id: number;
   name: string;
@@ -194,8 +197,10 @@ async function main(): Promise<void> {
       console.log(`– ${athlete.name}: intet headshot fundet på bio-siden`);
       continue;
     }
+    // The photographer the school's page names for this very image, if any.
     const { credit, photographer } = headshotCredit(athlete.university,
-      { credit: athlete.headshot_credit, photographer: athlete.headshot_photographer });
+      { credit: athlete.headshot_credit, photographer: athlete.headshot_photographer },
+      html ? headshotPhotographer(html, imageUrl) : null);
     if (dryRun) {
       console.log(`(dry-run) ${athlete.name}: ${imageUrl} [${credit}]`);
       suggested++;

@@ -15,7 +15,9 @@
  *         photographer-list: the approved photographers (replaces the list) and whether unnamed photos pass
  *   npx tsx pipeline/photos/request-permission.ts --headshot-credit "School" --credit "Line" [--photographer "Name"]
  *         the school's own credit for roster headshots (--credit "" resets to the default); also
- *         rewrites its live headshots and pending suggestions (--dry to preview)
+ *         rewrites its live headshots and pending suggestions (--dry to preview). The line may
+ *         hold {photographer}: "{photographer} - USF Athletics" --photographer "Christina Leung"
+ *         names each photo's own photographer, the default only where none is named
  *   npx tsx pipeline/photos/request-permission.ts --clear "School" --names "A; B; C"   athlete-list:
  *         mark the athletes the school approved by name (all or nothing; --dry to preview)
  *   (contact-changed: the person has left — then import the new contact and send as usual)
@@ -31,7 +33,7 @@ import { readFileSync } from "node:fs";
 import { createD1Client, type D1Client } from "../lib/d1-client";
 import { buildPermissionEmail } from "./permission-email";
 import { photographerListValue } from "../../src/lib/photo-permission";
-import { headshotCredit } from "../../src/lib/photo-credit";
+import { hasPhotographerPlaceholder, headshotCredit } from "../../src/lib/photo-credit";
 import { REOPENING_EVENTS, daysSince, emailCooledDown, parseResponse } from "./permission-state";
 
 const SENDER = { name: "Mikkel Guldbjerg Jensen", email: "info@studentathlete.dk" };
@@ -257,19 +259,35 @@ async function setHeadshotCredit(name: string, creditArg: string | null, photogr
   if (!school) throw new Error(`No single school matches «${name}»`);
   const stored = { credit: creditArg.trim() || null, photographer: photographerArg?.trim() || null };
   const { credit, photographer } = headshotCredit(school.name, stored);
-  const live = (await db.query<{ id: number; name: string }>(
-    `SELECT id, name FROM athletes WHERE university = ? AND photo_url IS NOT NULL
-       AND (photo_photographer IS NULL OR photo_photographer = (SELECT photo_headshot_photographer FROM schools WHERE id = ?))`,
-    [school.name, school.id])).results;
-  const pending = (await db.query<{ id: number }>(
-    `SELECT ps.id FROM photo_suggestions ps JOIN athletes a ON a.id = ps.athlete_id
-      WHERE a.university = ? AND ps.status = 'pending' AND ps.photographer IS NULL`, [school.name])).results;
-  console.log(`${school.name}: «${credit}»${photographer ? `, photographer ${photographer}` : ""} → ${live.length} live headshots (${live.map((r) => r.name).join(", ") || "none"}), ${pending.length} pending suggestions${dry ? " (dry run)" : ""}`);
+  // With {photographer} every photo keeps its own photographer (an article photo, or a
+  // headshot whose page named one), so every live photo is rewritten, each with its name.
+  // A name that was only the school's previous default is not the photo's own.
+  const template = hasPhotographerPlaceholder(stored.credit);
+  const live = (await db.query<{ id: number; name: string; own: string | null }>(
+    `SELECT id, name,
+            CASE WHEN photo_photographer = (SELECT photo_headshot_photographer FROM schools WHERE id = ?) THEN NULL
+                 ELSE photo_photographer END AS own
+       FROM athletes WHERE university = ? AND photo_url IS NOT NULL
+       AND (? OR photo_photographer IS NULL OR photo_photographer = (SELECT photo_headshot_photographer FROM schools WHERE id = ?))`,
+    [school.id, school.name, template ? 1 : 0, school.id])).results;
+  const pending = (await db.query<{ id: number; own: string | null }>(
+    `SELECT ps.id, ps.photographer AS own FROM photo_suggestions ps JOIN athletes a ON a.id = ps.athlete_id
+      WHERE a.university = ? AND ps.status = 'pending' AND (? OR ps.photographer IS NULL)`,
+    [school.name, template ? 1 : 0])).results;
+  const lineFor = (own: string | null) => template ? headshotCredit(school.name, stored, own) : { credit, photographer };
+  console.log(`${school.name}: «${credit}»${photographer ? `, photographer ${photographer}` : ""} → ${live.length} live photos, ${pending.length} pending suggestions${dry ? " (dry run)" : ""}`);
+  for (const r of live) console.log(`  ${r.name}: «${lineFor(r.own).credit}»`);
   if (dry) return;
   await db.query("UPDATE schools SET photo_headshot_credit = ?, photo_headshot_photographer = ? WHERE id = ?",
     [stored.credit, stored.photographer, school.id]);
-  for (const r of live) await db.query("UPDATE athletes SET photo_credit = ?, photo_photographer = ? WHERE id = ?", [credit, photographer, r.id]);
-  for (const r of pending) await db.query("UPDATE photo_suggestions SET credit = ?, photographer = ? WHERE id = ?", [credit, photographer, r.id]);
+  for (const r of live) {
+    const c = lineFor(r.own);
+    await db.query("UPDATE athletes SET photo_credit = ?, photo_photographer = ? WHERE id = ?", [c.credit, c.photographer, r.id]);
+  }
+  for (const r of pending) {
+    const c = lineFor(r.own);
+    await db.query("UPDATE photo_suggestions SET credit = ?, photographer = ? WHERE id = ?", [c.credit, c.photographer, r.id]);
+  }
   await record(db, school.id, "headshot_credit_set", { detail: `${credit}${photographer ? ` | ${photographer}` : ""}` });
   console.log("done");
 }

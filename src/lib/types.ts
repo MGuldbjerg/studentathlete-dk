@@ -49,6 +49,7 @@ export interface Article {
   photo_school_unnamed_ok?: number | null;
   photo_school_common_name?: string | null;
   photo_school_credit?: string | null;
+  photo_school_photographer?: string | null;
   /** Presseetik-flag fra stories.sensitive (kun joinet i admin-kladdelisten) */
   sensitive?: string | null;
   // Joined fra athletes
@@ -119,6 +120,8 @@ export interface Athlete {
   school_common_name?: string | null;
   /** schools.photo_headshot_credit: the school's own credit line, if it asked for one. */
   school_photo_credit?: string | null;
+  /** schools.photo_headshot_photographer: fills {photographer} in that line when the photo names no one. */
+  school_photo_photographer?: string | null;
   /** 1 when the athlete has a published article (getAthleteBySlug only). */
   has_article?: number;
   /** Published articles about or naming the athlete (getAthleteBySlug, getAllAthleteSlugs). */
