@@ -5,7 +5,7 @@
  * Holds the wording the permission email promises: photographer when known,
  * "{School} Athletics", a Source link — on both sites.
  */
-import { creditedSchoolName, headshotCredit, photoCreditParts, photoCreditText, safeSourceUrl } from "./photo-credit";
+import { creditedSchoolName, fillCreditTemplate, headshotCredit, photoCreditParts, photoCreditText, safeSourceUrl } from "./photo-credit";
 
 let passed = 0;
 let failed = 0;
@@ -71,7 +71,6 @@ const barry = headshotCredit("Barry University", { credit: "Barry Athletic Commu
 eq(photoCreditText({ schoolName: "Barry", creditLine: barry.credit, photographer: barry.photographer, sourceUrl: url, lang: "en" }),
   "Photo: Michelle Murch · Barry Athletic Communications · Source", "Barry's line as readers see it");
 
-console.log(`\nphoto-credit: ${passed} passed, ${failed} failed.`);
 // A school's own credit line (schools.photo_headshot_credit) is used verbatim
 // (Northern Michigan / Millersville, 2026-12-09).
 const nmu = { official: "Northern Michigan University", credited: "Northern Michigan", own: "Northern Michigan University Athletics" };
@@ -85,4 +84,31 @@ eq(photoCreditText({ photographer: "Jane Doe", schoolName: "Millersville", schoo
 eq(photoCreditText({ schoolName: "Millersville", schoolNames: { ...mu, own: "  " }, lang: "da" }),
   "Foto: Millersville Athletics", "blank own line → default");
 
+// {photographer} in a school's line (USF, 2026-12-16: «credit Christina Leung - USF
+// Athletics»; Mikkel: a photographer the page names wins, Christina only when none is).
+const usfLine = "{photographer} - USF Athletics";
+eq(fillCreditTemplate(usfLine, "Anthony Ulberg"), "Anthony Ulberg - USF Athletics", "template: named photographer");
+eq(fillCreditTemplate(usfLine, null), "USF Athletics", "template: no name → placeholder and separator go");
+eq(fillCreditTemplate("USF Athletics / {photographer}", " "), "USF Athletics", "template: separator before the placeholder goes too");
+eq(fillCreditTemplate("Barry Athletic Communications", "X"), "Barry Athletic Communications", "no placeholder → unchanged");
+eq(headshotCredit("University of San Francisco", { credit: usfLine, photographer: "Christina Leung" }),
+  { credit: "Christina Leung - USF Athletics", photographer: "Christina Leung" }, "USF headshot, page names no one → default photographer");
+eq(headshotCredit("University of San Francisco", { credit: usfLine, photographer: "Christina Leung" }, "Anthony Ulberg"),
+  { credit: "Anthony Ulberg - USF Athletics", photographer: "Anthony Ulberg" }, "USF headshot, page names someone → that name");
+eq(headshotCredit("Barry University", { credit: "Barry Athletic Communications", photographer: "Michelle Murch" }, "Someone Else"),
+  { credit: "Barry Athletic Communications", photographer: "Michelle Murch" }, "fixed line with its photographer: Barry's «all head shots» wins over the page");
+eq(headshotCredit("Duke University", {}, "Jane Doe"), { credit: "Foto: Duke University Athletics", photographer: "Jane Doe" },
+  "default school: the page's photographer is named, as the email promises");
+const usf = { official: "University of San Francisco", credited: "San Francisco", own: usfLine, ownPhotographer: "Christina Leung" };
+eq(photoCreditText({ schoolName: "San Francisco", schoolNames: usf, sourceUrl: url, lang: "en" }),
+  "Photo: Christina Leung - USF Athletics · Source", "USF article photo, no photographer → Christina");
+eq(photoCreditText({ photographer: "Anthony Ulberg", schoolName: "San Francisco", schoolNames: usf, sourceUrl: url, lang: "en" }),
+  "Photo: Anthony Ulberg - USF Athletics · Source", "USF article photo by someone else → that name, once");
+const stored = headshotCredit("University of San Francisco", { credit: usfLine, photographer: "Christina Leung" });
+eq(photoCreditText({ schoolName: "San Francisco", schoolNames: usf, creditLine: stored.credit, photographer: stored.photographer, lang: "da" }),
+  "Foto: Christina Leung - USF Athletics", "USF headshot as stored, photographer not repeated");
+eq(photoCreditText({ schoolName: "San Francisco", schoolNames: { ...usf, ownPhotographer: null }, lang: "en" }),
+  "Photo: USF Athletics", "template with no name at all never shows the braces");
+
+console.log(`\nphoto-credit: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);

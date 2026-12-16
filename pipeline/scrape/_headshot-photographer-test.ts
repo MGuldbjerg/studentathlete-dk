@@ -1,0 +1,55 @@
+/**
+ * Tests for headshot-photographer.ts. Run: npx tsx pipeline/scrape/_headshot-photographer-test.ts
+ *
+ * The payload is shaped like usfdons.com's (2026-12-16): the athlete's page lists the
+ * whole roster's headshots plus news photos, each image object pointing at its url and
+ * creditName by index, and the same image may appear twice (once with no credit).
+ */
+import { headshotPhotographer, imagePath } from "./headshot-photographer";
+
+let passed = 0;
+let failed = 0;
+function eq(actual: unknown, expected: unknown, name: string): void {
+  if (JSON.stringify(actual) === JSON.stringify(expected)) { passed++; return; }
+  failed++;
+  console.error(`✗ ${name}\n   expected ${JSON.stringify(expected)}\n   got      ${JSON.stringify(actual)}`);
+}
+
+const CDN = "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/usfca.sidearmsports.com";
+const resize = (path: string) => `https://images.sidearmdev.com/resize?url=${encodeURIComponent(CDN + path)}&width=1600&type=jpeg`;
+
+const payload = [
+  { data: 1 },
+  "Christina Leung",                                    // 1
+  "/images/2025/8/27/Herbie_Johnson_Headshot.jpg",      // 2
+  "Anthony Ulberg",                                     // 3
+  "/images/2026/8/18/usf3cl02321_55457490418_o.jpg",    // 4
+  "/images/2026/9/11/shaw.png",                         // 5
+  "/images/2026/1/1/disputed.jpg",                      // 6
+  { url: 2, creditName: 1, altText: 9 },                 // Herbie, credited
+  { url: 2, creditName: 10 },                            // Herbie again, roster list: no credit
+  "Herbie Johnson Headshot",                            // 9
+  null,                                                 // 10
+  { url: 4, creditName: 3 },                             // Oscar's action photo by Anthony Ulberg
+  { url: 5, creditName: 10 },                            // Keira: listed, nobody named
+  { url: 6, creditName: 1 },
+  { url: 6, creditName: 3 },                             // two names for one image
+];
+const page = (data: unknown) =>
+  `<html><body><img src="x"><script type="application/json" id="__NUXT_DATA__" data-ssr="true">${JSON.stringify(data)}</script></body></html>`;
+const html = page(payload);
+
+eq(imagePath(resize("/images/2025/8/27/Herbie_Johnson_Headshot.jpg")), "/images/2025/8/27/Herbie_Johnson_Headshot.jpg", "path from a resize URL");
+eq(imagePath(CDN + "/images/2026/9/11/shaw.png?w=10"), "/images/2026/9/11/shaw.png", "path from a plain URL, query dropped");
+eq(imagePath("https://example.com/logo.png"), null, "no /images/ path → null");
+
+eq(headshotPhotographer(html, resize("/images/2025/8/27/Herbie_Johnson_Headshot.jpg")), "Christina Leung", "credited headshot, uncredited duplicate ignored");
+eq(headshotPhotographer(html, resize("/images/2026/8/18/usf3cl02321_55457490418_o.jpg")), "Anthony Ulberg", "another photographer is read as such");
+eq(headshotPhotographer(html, resize("/images/2026/9/11/shaw.png")), null, "image listed with no credit → null");
+eq(headshotPhotographer(html, resize("/images/2026/1/1/disputed.jpg")), null, "two names for one image → null, never a guess");
+eq(headshotPhotographer(html, resize("/images/2020/1/1/elsewhere.jpg")), null, "image not on the page → null, not some other photo's credit");
+eq(headshotPhotographer("<html>no payload</html>", resize("/images/2025/8/27/Herbie_Johnson_Headshot.jpg")), null, "no payload → null");
+eq(headshotPhotographer(page("not json") .replace('"not json"', "{broken"), resize("/images/2025/8/27/Herbie_Johnson_Headshot.jpg")), null, "broken payload → null");
+
+console.log(`\nheadshot-photographer: ${passed} passed, ${failed} failed.`);
+if (failed > 0) process.exit(1);

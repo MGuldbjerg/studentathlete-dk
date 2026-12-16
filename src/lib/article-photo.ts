@@ -28,6 +28,8 @@ export type ArticlePhotoFields = Pick<Article, "id" | "card_ready"> & {
   photo_school_common_name?: string | null;
   /** schools.photo_headshot_credit of photo_school — the school's own credit line, if any. */
   photo_school_credit?: string | null;
+  /** schools.photo_headshot_photographer of photo_school — fills {photographer} when the photo names no one. */
+  photo_school_photographer?: string | null;
 };
 
 export interface ArticleHero {
@@ -52,7 +54,7 @@ export function articleHero(article: ArticlePhotoFields): ArticleHero {
       credit: {
         photographer: article.photo_photographer ?? null,
         schoolName: credited,
-        schoolNames: { official: school, credited, own: article.photo_school_credit ?? null },
+        schoolNames: { official: school, credited, own: article.photo_school_credit ?? null, ownPhotographer: article.photo_school_photographer ?? null },
         sourceUrl: article.photo_source_url ?? null,
       },
     };
@@ -72,6 +74,8 @@ export function articlePhotoSql(alias: string): string {
        ELSE (SELECT ps.common_name FROM schools ps WHERE ps.name = ${alias}.photo_school LIMIT 1) END AS photo_school_common_name,
   CASE WHEN ${alias}.photo_url IS NULL THEN NULL
        ELSE (SELECT ps.photo_headshot_credit FROM schools ps WHERE ps.name = ${alias}.photo_school LIMIT 1) END AS photo_school_credit,
+  CASE WHEN ${alias}.photo_url IS NULL THEN NULL
+       ELSE (SELECT ps.photo_headshot_photographer FROM schools ps WHERE ps.name = ${alias}.photo_school LIMIT 1) END AS photo_school_photographer,
   CASE WHEN ${alias}.photo_url IS NULL THEN NULL
        ELSE (SELECT ps.photo_photographers FROM schools ps WHERE ps.name = ${alias}.photo_school LIMIT 1) END AS photo_school_photographers,
   CASE WHEN ${alias}.photo_url IS NULL THEN NULL

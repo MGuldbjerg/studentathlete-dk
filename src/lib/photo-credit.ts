@@ -52,8 +52,14 @@ export interface PhotoCreditInput {
      * University Athletics») — and it replaces "{school} Athletics" on photos with no
      * stored line, i.e. article photos (Millersville 2026-12-09: «Millersville
      * University Athletic Communications»).
+     *
+     * It may hold `{photographer}` (fillCreditTemplate below): USF 2026-12-16 asked for
+     * «Christina Leung - USF Athletics», and Mikkel's rule is that a photographer the
+     * school's page names wins, with Christina only when none is named.
      */
     own?: string | null;
+    /** schools.photo_headshot_photographer: who fills `{photographer}` when the photo names no one. */
+    ownPhotographer?: string | null;
   } | null;
   lang: string;
 }
@@ -93,13 +99,39 @@ export function safeSourceUrl(url: string | null | undefined): string | null {
   }
 }
 
+/** The placeholder a school's credit line may hold for the photographer's name. */
+export const PHOTOGRAPHER_PLACEHOLDER = "{photographer}";
+
+export function hasPhotographerPlaceholder(line: string | null | undefined): boolean {
+  return (line ?? "").includes(PHOTOGRAPHER_PLACEHOLDER);
+}
+
+/**
+ * A school's credit line with `{photographer}` filled in: "{photographer} - USF Athletics"
+ * + "Anthony Ulberg" → "Anthony Ulberg - USF Athletics". With no name the placeholder and
+ * the separator next to it go ("USF Athletics"), so the line never shows the braces.
+ * A line without the placeholder is returned as it is.
+ */
+export function fillCreditTemplate(line: string, photographer: string | null | undefined): string {
+  if (!hasPhotographerPlaceholder(line)) return clean(line);
+  const name = clean(photographer);
+  if (name) return clean(line.split(PHOTOGRAPHER_PLACEHOLDER).join(name));
+  const sep = String.raw`\s*[-–—/·|,]\s*`;
+  const ph = String.raw`\{photographer\}`;
+  return clean(line
+    .replace(new RegExp(`${ph}${sep}`, "g"), "")
+    .replace(new RegExp(`${sep}${ph}`, "g"), "")
+    .split(PHOTOGRAPHER_PLACEHOLDER).join(""));
+}
+
 export function photoCreditParts(input: PhotoCreditInput): PhotoCreditParts {
   const { lang } = input;
   const photographer = clean(input.photographer);
   const school = clean(input.schoolName);
   let stored = clean(input.creditLine).replace(/^(foto|photo)\s*:\s*/i, "");
   const names0 = input.schoolNames;
-  const own = clean(names0?.own).replace(/^(foto|photo)\s*:\s*/i, "");
+  const own = fillCreditTemplate(clean(names0?.own).replace(/^(foto|photo)\s*:\s*/i, ""),
+    photographer || names0?.ownPhotographer);
   if (names0 && stored.toLowerCase() === `${clean(names0.official)} Athletics`.toLowerCase()
       && stored.toLowerCase() !== own.toLowerCase()) {
     stored = t("photo.school_credit", lang, { school: clean(names0.credited) });
@@ -139,9 +171,24 @@ export interface SchoolHeadshotCredit {
  * Athletic Communications») gets its line and photographer instead. Set with
  * `request-permission.ts --headshot-credit`, used by suggest-photos.ts.
  */
-export function headshotCredit(university: string, school: SchoolHeadshotCredit): { credit: string; photographer: string | null } {
+export function headshotCredit(
+  university: string,
+  school: SchoolHeadshotCredit,
+  pagePhotographer?: string | null,
+): { credit: string; photographer: string | null } {
+  const onPage = clean(pagePhotographer) || null;
+  const line = clean(school.credit);
+  // "{photographer} - USF Athletics": the name the school's page gives wins; the
+  // school's default photographer only when the page names no one (USF, 2026-12-16).
+  if (hasPhotographerPlaceholder(line)) {
+    const photographer = onPage || clean(school.photographer) || null;
+    return { credit: fillCreditTemplate(line, photographer), photographer };
+  }
   return {
-    credit: clean(school.credit) || `Foto: ${clean(university)} Athletics`,
-    photographer: clean(school.photographer) || null,
+    credit: line || `Foto: ${clean(university)} Athletics`,
+    // A fixed line with its own photographer is the school's condition for ALL its
+    // headshots (Barry: «Credit all head shots to Michelle Murch/…»), so it wins.
+    // Otherwise the page's photographer is named, as the permission email promises.
+    photographer: clean(school.photographer) || onPage,
   };
 }
