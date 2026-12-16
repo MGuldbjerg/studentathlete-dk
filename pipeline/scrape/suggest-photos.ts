@@ -198,10 +198,14 @@ async function main(): Promise<void> {
       continue;
     }
     // The photographer the school's page names for this very image, if any. A
-    // copyright notice instead of a name (an outside agency's photo, Bowling Green
-    // 2026-12-16) is not suggested: the school's yes may not cover it.
+    // copyright notice is credited to the holder it names (Mikkel, 2026-12-16:
+    // «Glass City Photography · BGSU Athletics»); one with no usable name, or a wire
+    // agency's, is not suggested.
     const info = html ? headshotCreditInfo(html, imageUrl) : { photographer: null, rightsNotice: null };
-    if (info.rightsNotice) {
+    if (info.rightsNotice && info.photographer) {
+      console.log(`ℹ ${athlete.name}: «${info.rightsNotice}» → krediteres «${info.photographer}» (tjek stavningen)`);
+    }
+    if (info.rightsNotice && !info.photographer) {
       console.log(`⚠ ${athlete.name}: billedet er mærket «${info.rightsNotice}» — ikke foreslået, Mikkel afgør`);
       continue;
     }

@@ -15,8 +15,10 @@
  * `creditName` is not always a name. Bowling Green (2026-12-16) has «ALL RIGHTS RESERVED
  * &amp; COPYRIGHT BY GLASS CITY PHOTOGRAPY LLC» on a headshot: an outside agency's
  * copyright, which the school's permission may not cover. Such a notice is never a
- * photographer; headshotCreditInfo returns it as `rightsNotice` so the caller can hold
- * the photo back for Mikkel instead of crediting the notice.
+ * photographer as it stands. Mikkel (2026-12-16): when the notice names the holder,
+ * credit that name — «Glass City Photography · BGSU Athletics». photographerFromNotice
+ * takes it out; a wire agency (Getty, USA TODAY/Imagn, AP) is never credited that way,
+ * since a school cannot pass on a wire licence: those stay held back for Mikkel.
  */
 
 /** The few entities Sidearm leaves in payload strings ("&amp;"). */
@@ -48,10 +50,39 @@ export function imagePath(url: string): string | null {
   return m ? m[0] : null;
 }
 
+/** Wire agencies: their photos are licensed to the school, not ours to repost on its yes. */
+export function isWireAgency(credit: string): boolean {
+  return /getty|usa today|imagn|associated press|\bap photo\b|reuters/i.test(credit);
+}
+
+/**
+ * The rights holder a copyright notice names: «ALL RIGHTS RESERVED & COPYRIGHT BY GLASS
+ * CITY PHOTOGRAPY LLC» → "Glass City Photograpy" (spelled as the school spelled it;
+ * correct a typo by hand). Null when nothing like a name is left, or for a wire agency.
+ */
+export function photographerFromNotice(notice: string): string | null {
+  if (isWireAgency(notice)) return null;
+  let s = decodeEntities(notice)
+    .replace(/all rights reserved\.?/gi, " ")
+    .replace(/\bcopyright(ed)?\b/gi, " ")
+    .replace(/©|\(c\)/gi, " ")
+    .replace(/\b(19|20)\d{2}\b/g, " ")
+    .replace(/^\W*(and|&)\W*/i, " ")
+    .replace(/\s+/g, " ").trim()
+    .replace(/^(and|&)\s+/i, "")
+    .replace(/^by\s+/i, "")
+    .replace(/[\s,.]+(llc|inc|ltd|co)\.?$/i, "")
+    .replace(/^[\s,.;:&-]+|[\s,.;:&-]+$/g, "");
+  if (!/[a-z]/i.test(s) || s.length < 3 || s.split(" ").length > 6) return null;
+  if (s === s.toUpperCase()) s = s.toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpperCase());
+  return s;
+}
+
 export interface HeadshotCreditInfo {
   /** The one name the page gives this image, or null. */
   photographer: string | null;
-  /** A copyright notice the page gives this image instead of a name, or null. */
+  /** A copyright notice the page gives this image instead of a name, or null. When it names
+   *  a holder that may be credited, `photographer` holds that name; else the photo is held back. */
   rightsNotice: string | null;
 }
 
@@ -88,8 +119,11 @@ export function headshotCreditInfo(html: string, imageUrl: string): HeadshotCred
   }
   const notices = [...names].filter(isRightsNotice);
   const people = [...names].filter((n) => !isRightsNotice(n));
+  // A name next to a notice, or two different holders: never guess.
+  const fromNotices = [...new Set(notices.map(photographerFromNotice))];
+  const holder = people.length === 0 && fromNotices.length === 1 ? fromNotices[0] : null;
   return {
-    photographer: notices.length === 0 && people.length === 1 ? people[0] : null,
+    photographer: notices.length === 0 ? (people.length === 1 ? people[0] : null) : holder,
     rightsNotice: notices[0] ?? null,
   };
 }
