@@ -169,6 +169,12 @@ export const dk: CountryProfile = {
   nationalityName: "Denmark",
   demonym: "danske",
   contactEmail: "info@studentathlete.dk",
+  socialLinks: [
+    { platform: "instagram", url: "https://www.instagram.com/studentathlete.dk/" },
+    { platform: "facebook", url: "https://www.facebook.com/106455735664643" },
+    { platform: "youtube", url: "https://www.youtube.com/@studentathlete_dk" },
+    { platform: "bluesky", url: "https://bsky.app/profile/studentathlete.dk" },
+  ],
   cities,
   cityAliases,
   countryMarkers: ["Denmark", "Danmark"],

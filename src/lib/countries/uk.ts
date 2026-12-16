@@ -159,6 +159,12 @@ export const uk: CountryProfile = {
   nationalityName: "United Kingdom",
   demonym: "UK",
   contactEmail: "info@student-athlete.co.uk",
+  socialLinks: [
+    { platform: "instagram", url: "https://www.instagram.com/student.athlete.co.uk/" },
+    { platform: "facebook", url: "https://www.facebook.com/1293670817171126" },
+    { platform: "threads", url: "https://www.threads.com/@student.athlete.co.uk" },
+    { platform: "bluesky", url: "https://bsky.app/profile/student-athlete.co.uk" },
+  ],
   cities,
   countryMarkers: [
     "England",
