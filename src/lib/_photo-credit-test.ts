@@ -91,6 +91,10 @@ eq(fillCreditTemplate(usfLine, "Anthony Ulberg"), "Anthony Ulberg - USF Athletic
 eq(fillCreditTemplate(usfLine, null), "USF Athletics", "template: no name → placeholder and separator go");
 eq(fillCreditTemplate("USF Athletics / {photographer}", " "), "USF Athletics", "template: separator before the placeholder goes too");
 eq(fillCreditTemplate("Barry Athletic Communications", "X"), "Barry Athletic Communications", "no placeholder → unchanged");
+eq(fillCreditTemplate("{photographer} · BGSU Athletics", "Drake Harlett, BGSU Athletics"), "Drake Harlett, BGSU Athletics",
+  "name that already carries the school (BGSU caption) → not doubled");
+eq(fillCreditTemplate("{photographer} · BGSU Athletics", "Kate Laney"), "Kate Laney · BGSU Athletics", "BGSU: plain name");
+eq(fillCreditTemplate("{photographer} · BGSU Athletics", null), "BGSU Athletics", "BGSU: no name");
 eq(headshotCredit("University of San Francisco", { credit: usfLine, photographer: "Christina Leung" }),
   { credit: "Christina Leung - USF Athletics", photographer: "Christina Leung" }, "USF headshot, page names no one → default photographer");
 eq(headshotCredit("University of San Francisco", { credit: usfLine, photographer: "Christina Leung" }, "Anthony Ulberg"),

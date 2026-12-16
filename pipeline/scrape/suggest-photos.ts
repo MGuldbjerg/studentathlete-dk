@@ -20,7 +20,7 @@ import { pipelineUserAgent } from "../../src/lib/site";
 import { siteCountrySql } from "../../src/lib/countries";
 import { photoAllowedSql } from "../../src/lib/photo-permission";
 import { headshotCredit } from "../../src/lib/photo-credit";
-import { headshotPhotographer } from "./headshot-photographer";
+import { headshotCreditInfo } from "./headshot-photographer";
 interface AthleteRow {
   id: number;
   name: string;
@@ -197,10 +197,17 @@ async function main(): Promise<void> {
       console.log(`– ${athlete.name}: intet headshot fundet på bio-siden`);
       continue;
     }
-    // The photographer the school's page names for this very image, if any.
+    // The photographer the school's page names for this very image, if any. A
+    // copyright notice instead of a name (an outside agency's photo, Bowling Green
+    // 2026-12-16) is not suggested: the school's yes may not cover it.
+    const info = html ? headshotCreditInfo(html, imageUrl) : { photographer: null, rightsNotice: null };
+    if (info.rightsNotice) {
+      console.log(`⚠ ${athlete.name}: billedet er mærket «${info.rightsNotice}» — ikke foreslået, Mikkel afgør`);
+      continue;
+    }
     const { credit, photographer } = headshotCredit(athlete.university,
       { credit: athlete.headshot_credit, photographer: athlete.headshot_photographer },
-      html ? headshotPhotographer(html, imageUrl) : null);
+      info.photographer);
     if (dryRun) {
       console.log(`(dry-run) ${athlete.name}: ${imageUrl} [${credit}]`);
       suggested++;
