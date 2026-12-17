@@ -96,7 +96,7 @@ const EMAIL_SCHOOL_NAMES: Record<string, string> = {
   "University of Nebraska at Kearney": "Nebraska Kearney",
   "Minnesota State University, Mankato": "Minnesota State",
   "University of Minnesota Crookston": "Minnesota Crookston",
-  "Concordia University-Irvine": "Concordia Irvine",
+  "Concordia University Irvine": "CUI", // Ben Rosehart 2026-12-17: no hyphen; short form Concordia or CUI, never «Concordia Irvine»
   "Dominican University of California": "Dominican",
   "Colorado State University–Pueblo": "CSU Pueblo",
   "Metropolitan State University of Denver": "MSU Denver",
