@@ -4,6 +4,7 @@ import {
   nonEmptyQueues, STALE_REPLY_DAYS,
 } from "@/lib/admin-issues";
 import { SagerClient } from "./SagerClient";
+import { requireOwner } from "@/lib/admin-guard";
 
 /**
  * Admin → Åbne sager: everything waiting on Mikkel on one page, so a free half hour
@@ -11,6 +12,7 @@ import { SagerClient } from "./SagerClient";
  * live; the hand-kept list (admin_issues) covers what no query can see.
  */
 export default async function AdminSagerPage() {
+  await requireOwner();
   const [queues, asked, uncleared, manual] = await Promise.all([
     getQueues(), getAskedSchools(), getUnclearedAthletes(), getManualIssues(),
   ]);

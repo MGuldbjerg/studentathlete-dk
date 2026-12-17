@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getAthleteOptions } from "@/lib/admin";
 import { NewArticleForm } from "./NewArticleForm";
+import { requireEditor } from "@/lib/admin-guard";
 
 export default async function NewArticlePage() {
-
+  await requireEditor();
   const athletes = await getAthleteOptions();
 
   return (

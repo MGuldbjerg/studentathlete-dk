@@ -8,18 +8,23 @@ import { AdminArticleImage } from "@/components/admin/AdminArticleImage";
 import { timelineLine } from "@/lib/timeline-entry";
 
 import { ADMIN_LANG, sportLabel } from "@/lib/i18n";
+import { requireEditor } from "@/lib/admin-guard";
+import { mayChangeArticle, mayUseCountry } from "@/lib/admin-roles";
+import { getArticleGate } from "@/lib/admin-users";
 export default async function AdminArticlePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const user = await requireEditor();
   const { id: idStr } = await params;
 
   const id = parseInt(idStr, 10);
   if (isNaN(id)) notFound();
 
-  const article = await getArticleById(id);
-  if (!article) notFound();
+  const [article, gate] = await Promise.all([getArticleById(id), getArticleGate(id)]);
+  if (!article || !gate || !mayUseCountry(user, gate.country)) notFound();
+  const mayChange = mayChangeArticle(user, gate);
 
   return (
     <main className="min-h-screen bg-surface pb-28">
@@ -62,13 +67,15 @@ export default async function AdminArticlePage({
           {article.llm_provider && (
             <span>LLM: {article.llm_provider}/{article.model_used}</span>
           )}
-          <Link
-            href={`/admin/rediger/${article.id}`}
-            className="font-medium hover:underline"
-            style={{ color: "#00205B" }}
-          >
-            Rediger →
-          </Link>
+          {mayChange && (
+            <Link
+              href={`/admin/rediger/${article.id}`}
+              className="font-medium hover:underline"
+              style={{ color: "#00205B" }}
+            >
+              Rediger →
+            </Link>
+          )}
         </div>
 
         {article.source_url && (
@@ -92,7 +99,7 @@ export default async function AdminArticlePage({
       </div>
 
       {/* Sticky knapper i bunden */}
-      <AdminActions articleId={article.id} defaultLine={article.published || !article.athlete_id ? null : timelineLine(article.title, article.athlete_name ?? "")} />
+      {mayChange && <AdminActions articleId={article.id} defaultLine={article.published || !article.athlete_id ? null : timelineLine(article.title, article.athlete_name ?? "")} />}
     </main>
   );
 }

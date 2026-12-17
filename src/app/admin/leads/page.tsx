@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLeads } from "@/lib/admin";
 import { LeadsClient } from "./LeadsClient";
+import { requireOwner } from "@/lib/admin-guard";
 
 /**
  * Admin → Leads: henvendelser fra /spil-i-usa-formularen med attribution
@@ -8,6 +9,7 @@ import { LeadsClient } from "./LeadsClient";
  * lukket) er afregningsgrundlaget for et fremtidigt NSSA-samarbejde.
  */
 export default async function AdminLeadsPage() {
+  await requireOwner();
   const leads = await getLeads();
   const newCount = leads.filter((l) => l.status === "new").length;
 

@@ -3,23 +3,27 @@ import Link from "next/link";
 import { getDraftArticles, getPublishedArticlesPage, getPendingPhotoSuggestionCount, getNewLeadCount, getPendingProfileDraftCount, getMergeCandidateCount, getInstagramCandidateCount } from "@/lib/admin";
 import { ARTICLE_TYPE_LABELS, getSportColor } from "@/lib/types";
 import { getOpenIssueCount } from "@/lib/admin-issues";
+import { requireEditor } from "@/lib/admin-guard";
 
 export default async function AdminDashboard({
   searchParams,
 }: {
   searchParams: Promise<{ side?: string }>;
 }) {
+  const user = await requireEditor();
+  const owner = user.role === "owner";
   const { side } = await searchParams;
 
   const [drafts, publishedPage, pendingPhotos, newLeads, pendingProfiles, pendingDupes, pendingHandles, openIssues] = await Promise.all([
     getDraftArticles(),
     getPublishedArticlesPage(side),
-    getPendingPhotoSuggestionCount(),
-    getNewLeadCount(),
-    getPendingProfileDraftCount(),
-    getMergeCandidateCount(),
-    getInstagramCandidateCount(),
-    getOpenIssueCount(),
+    // Counts for the owner's buttons; an editor does not see them, so D1 is not asked.
+    owner ? getPendingPhotoSuggestionCount() : 0,
+    owner ? getNewLeadCount() : 0,
+    owner ? getPendingProfileDraftCount() : 0,
+    owner ? getMergeCandidateCount() : 0,
+    owner ? getInstagramCandidateCount() : 0,
+    owner ? getOpenIssueCount() : 0,
   ]);
   const { articles: published, total: publishedTotal, page, pages } = publishedPage;
 
@@ -37,95 +41,105 @@ export default async function AdminDashboard({
             + Ny artikel
           </Link>
           <Link
-            href={`/admin/sager`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Åbne sager{openIssues > 0 ? ` (${openIssues})` : ""}
-          </Link>
-          <Link
-            href={`/admin/tilfoej`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            + Tilføj atlet
-          </Link>
-          <Link
-            href={`/admin/atleter`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Atleter
-          </Link>
-          <Link
-            href={`/admin/sider`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Sider
-          </Link>
-          <Link
-            href={`/admin/indstillinger`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Tekster
-          </Link>
-          <Link
-            href={`/admin/skoler`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Skoler
-          </Link>
-          <Link
-            href={`/admin/fotos`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Fotos{pendingPhotos > 0 ? ` (${pendingPhotos})` : ""}
-          </Link>
-          <Link
-            href={`/admin/profiler`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Profiler{pendingProfiles > 0 ? ` (${pendingProfiles})` : ""}
-          </Link>
-          <Link
-            href={`/admin/dubletter`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Dubletter{pendingDupes > 0 ? ` (${pendingDupes})` : ""}
-          </Link>
-          <Link
-            href={`/admin/instagram`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Instagram{pendingHandles > 0 ? ` (${pendingHandles})` : ""}
-          </Link>
-          <Link
-            href={`/admin/leads`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Leads{newLeads > 0 ? ` (${newLeads})` : ""}
-          </Link>
-          <Link
-            href={`/admin/pipeline`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Pipeline
-          </Link>
-          <Link
-            href={`/admin/stilguide`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Stilguide
-          </Link>
-          <Link
             href={`/admin/analytics`}
             className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
           >
             Statistik
           </Link>
-          <Link
-            href={`/admin/katalog`}
-            className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
-          >
-            Katalog
-          </Link>
+          {owner && (
+            <>
+              <Link
+                href={`/admin/sager`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Åbne sager{openIssues > 0 ? ` (${openIssues})` : ""}
+              </Link>
+              <Link
+                href={`/admin/tilfoej`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                + Tilføj atlet
+              </Link>
+              <Link
+                href={`/admin/atleter`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Atleter
+              </Link>
+              <Link
+                href={`/admin/sider`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Sider
+              </Link>
+              <Link
+                href={`/admin/indstillinger`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Tekster
+              </Link>
+              <Link
+                href={`/admin/skoler`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Skoler
+              </Link>
+              <Link
+                href={`/admin/fotos`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Fotos{pendingPhotos > 0 ? ` (${pendingPhotos})` : ""}
+              </Link>
+              <Link
+                href={`/admin/profiler`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Profiler{pendingProfiles > 0 ? ` (${pendingProfiles})` : ""}
+              </Link>
+              <Link
+                href={`/admin/dubletter`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Dubletter{pendingDupes > 0 ? ` (${pendingDupes})` : ""}
+              </Link>
+              <Link
+                href={`/admin/instagram`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Instagram{pendingHandles > 0 ? ` (${pendingHandles})` : ""}
+              </Link>
+              <Link
+                href={`/admin/leads`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Leads{newLeads > 0 ? ` (${newLeads})` : ""}
+              </Link>
+              <Link
+                href={`/admin/pipeline`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Pipeline
+              </Link>
+              <Link
+                href={`/admin/stilguide`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Stilguide
+              </Link>
+              <Link
+                href={`/admin/katalog`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Katalog
+              </Link>
+              <Link
+                href={`/admin/brugere`}
+                className="inline-block px-4 py-2 text-sm font-semibold rounded-lg border border-border bg-paper text-ink"
+              >
+                Brugere
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Kladder */}
@@ -276,11 +290,11 @@ export default async function AdminDashboard({
                   </p>
                 </div>
                 <Link
-                  href={`/admin/rediger/${article.id}`}
+                  href={owner ? `/admin/rediger/${article.id}` : `/admin/${article.id}`}
                   className="text-sm font-medium flex-shrink-0 ml-4 hover:underline"
                   style={{ color: "#00205B" }}
                 >
-                  Rediger
+                  {owner ? "Rediger" : "Læs"}
                 </Link>
               </div>
             ))}

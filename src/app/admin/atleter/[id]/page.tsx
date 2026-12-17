@@ -6,11 +6,13 @@ import { EditAthleteForm } from "./EditAthleteForm";
 import { AthleteEventsEditor } from "./AthleteEventsEditor";
 
 import { ADMIN_LANG, sportLabel } from "@/lib/i18n";
+import { requireOwner } from "@/lib/admin-guard";
 export default async function EditAthletePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireOwner();
   const { id: idStr } = await params;
 
   const id = parseInt(idStr, 10);

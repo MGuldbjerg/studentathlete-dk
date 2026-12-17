@@ -1,12 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createArticle, setArticleAthletes } from "@/lib/admin";
-import { isAdmin } from "@/lib/admin-auth";
+import { getAdminUser } from "@/lib/admin-auth";
+import { mayUseCountry } from "@/lib/admin-roles";
+import { logAdminAction } from "@/lib/admin-users";
+import { contentCountry } from "@/lib/site-server";
 import { parseIdList } from "@/lib/athlete-search";
 
 export async function POST(req: NextRequest) {
   try {
-    if (!(await isAdmin(req.headers))) {
+    const user = await getAdminUser(req.headers);
+    if (!user) {
       return NextResponse.json({ error: "Ikke autoriseret" }, { status: 401 });
+    }
+    // createArticle stamps the article with the country picked in the admin.
+    if (!mayUseCountry(user, await contentCountry())) {
+      return NextResponse.json({ error: "Du har ikke adgang til det site" }, { status: 403 });
     }
     const body = await req.json();
     const { title, summary, content, article_type, author, athlete_id, other_athlete_ids } = body as {
@@ -39,6 +47,7 @@ export async function POST(req: NextRequest) {
       await setArticleAthletes(id, athlete_id || null, others);
     }
 
+    await logAdminAction(user.email, "create", id || null, title.trim());
     return NextResponse.json({ success: true, id });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Serverfejl";

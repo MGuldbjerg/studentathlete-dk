@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "next/link";
+
 import { NewPageForm } from "./NewPageForm";
+import { requireOwner } from "@/lib/admin-guard";
 
 export default async function NewPagePage() {
-
+  await requireOwner();
   return (
     <main className="min-h-screen bg-surface">
       <div className="max-w-2xl mx-auto px-4 py-8">

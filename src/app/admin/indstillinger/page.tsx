@@ -2,10 +2,12 @@ import Link from "next/link";
 import { getSiteSettings } from "@/lib/admin";
 import { SITE_CONTENT } from "@/lib/site-content";
 import { SettingsForm } from "./SettingsForm";
+import { requireOwner } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
+  await requireOwner();
   const values = await getSiteSettings();
 
   return (

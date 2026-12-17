@@ -44,6 +44,14 @@ instead), `DISCORD_WEBHOOK_DK`/`_UK` (alerts fall back to `DISCORD_WEBHOOK_URL`)
 
 ## Procedures
 
+### Give someone access to /admin (built 2026-12-17)
+Two lists, both needed: (1) the Access policy on the admin app in Cloudflare Zero Trust (Mikkel,
+by hand), (2) `/admin/brugere`, which writes `admin_users`. The only role is **editor**: read,
+correct, approve and reject drafts on their own site, write articles, see the statistics. Published
+articles and everything else stay the owner's. Never put an address in the code: the repo is public.
+A new admin page or route is owner-only until it is put on the lists in `_admin-roles-test.ts`.
+To see the editor's view locally, send the header `x-admin-as: editor:DK` to `next dev`.
+
 ### Fix an athlete's name (diacritics the roster dropped)
 Rosters fold ø/æ/å (Thøgersen → Thogersen) and the scraper copies it. `npx tsx pipeline/fix/fix-athlete-name.ts <id> "<new name>"`
 shows the plan; `--apply` writes: athlete (roster_name kept as match key, name_locked, old slug → 301 alias) and the

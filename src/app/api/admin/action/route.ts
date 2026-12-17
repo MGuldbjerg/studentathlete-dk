@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { publishArticle, deleteArticle, announcePublishedArticle, draftToLine } from "@/lib/admin";
-import { isAdmin } from "@/lib/admin-auth";
+import { getAdminUser } from "@/lib/admin-auth";
+import { mayChangeArticle } from "@/lib/admin-roles";
+import { getArticleGate, logAdminAction, type LogAction } from "@/lib/admin-users";
 import { cleanNote, isRejectReason } from "@/lib/reject-reasons";
 
 export async function POST(req: NextRequest) {
   try {
-    if (!(await isAdmin(req.headers))) {
+    const user = await getAdminUser(req.headers);
+    if (!user) {
       return NextResponse.json({ error: "Ikke autoriseret" }, { status: 401 });
     }
     const body = await req.json();
@@ -19,6 +22,11 @@ export async function POST(req: NextRequest) {
 
     if (!id || !["publish", "reject", "line"].includes(action)) {
       return NextResponse.json({ error: "Ugyldigt request" }, { status: 400 });
+    }
+
+    const article = await getArticleGate(id);
+    if (!mayChangeArticle(user, article)) {
+      return NextResponse.json({ error: "Det har du ikke adgang til (kun kladder på dit eget site)" }, { status: 403 });
     }
 
     if (action === "line") {
@@ -36,6 +44,7 @@ export async function POST(req: NextRequest) {
       await deleteArticle(id, { reason: isRejectReason(reason) ? reason : null, note: cleanNote(note) });
     }
 
+    await logAdminAction(user.email, action as LogAction, id, article?.title ?? null);
     return NextResponse.json({ success: true });
   } catch (err) {
     // Uden den her linje er «Serverfejl» alt hvad man har at gå efter: da

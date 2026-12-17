@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getAllPages } from "@/lib/admin";
+import { requireOwner } from "@/lib/admin-guard";
 
 export default async function AdminPagesPage() {
-
+  await requireOwner();
   const dbPages = await getAllPages();
 
   // Vis altid kendte sider, også selvom de ikke er gemt i DB endnu

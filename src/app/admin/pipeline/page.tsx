@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getPipelineStats } from "@/lib/admin";
 import { PipelineActions } from "./PipelineActions";
+import { requireOwner } from "@/lib/admin-guard";
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
@@ -38,7 +39,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default async function PipelinePage() {
-
+  await requireOwner();
   const stats = await getPipelineStats();
 
   return (
