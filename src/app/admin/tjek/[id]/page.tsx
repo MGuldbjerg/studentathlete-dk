@@ -6,6 +6,8 @@ import { buildCheckModel, type CheckFinding } from "@/lib/check-view";
 import { AdminActions } from "../../[id]/AdminActions";
 import { timelineLine } from "@/lib/timeline-entry";
 import { CheckView } from "./CheckView";
+import { requireEditor } from "@/lib/admin-guard";
+import { mayChangeArticle, mayUseCountry } from "@/lib/admin-roles";
 
 function parseFindings(json: string | null, label = ""): CheckFinding[] {
   try {
@@ -27,12 +29,13 @@ function parseFindings(json: string | null, label = ""): CheckFinding[] {
  * is for deciding.
  */
 export default async function CheckPage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireEditor();
   const { id: idStr } = await params;
   const id = parseInt(idStr, 10);
   if (isNaN(id)) notFound();
 
   const [data, article] = await Promise.all([getCheckData(id), getArticleById(id)]);
-  if (!data) notFound();
+  if (!data || !mayUseCountry(user, data.country)) notFound();
 
   const model = buildCheckModel({
     title: data.title,
@@ -66,9 +69,11 @@ export default async function CheckPage({ params }: { params: Promise<{ id: stri
               ■ FØLSOM ({data.sensitive})
             </span>
           )}
-          <Link href={`/admin/rediger/${data.id}`} className="font-medium hover:underline" style={{ color: "#00205B" }}>
-            Rediger
-          </Link>
+          {mayChangeArticle(user, data) && (
+            <Link href={`/admin/rediger/${data.id}`} className="font-medium hover:underline" style={{ color: "#00205B" }}>
+              Rediger
+            </Link>
+          )}
           {data.source_url && (
             <a href={data.source_url} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-ink">
               Original kilde ↗

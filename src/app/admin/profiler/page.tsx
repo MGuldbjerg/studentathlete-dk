@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { getPendingProfileDrafts, getEventsForAthletes, type ProfileDraftEvent } from "@/lib/admin";
 import { ProfilerClient } from "./ProfilerClient";
+import { requireOwner } from "@/lib/admin-guard";
 
 export default async function AdminProfilerPage() {
+  await requireOwner();
   const drafts = await getPendingProfileDrafts();
   const eventsMap = await getEventsForAthletes(drafts.map((d) => d.id));
 

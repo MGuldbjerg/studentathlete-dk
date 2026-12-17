@@ -2,9 +2,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getPendingPhotoSuggestions } from "@/lib/admin";
 import { FotosClient } from "./FotosClient";
+import { requireOwner } from "@/lib/admin-guard";
 
 export default async function AdminPhotosPage() {
-
+  await requireOwner();
   const suggestions = await getPendingPhotoSuggestions();
 
   return (

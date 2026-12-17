@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { getInstagramCandidates } from "@/lib/admin";
 import { InstagramClient } from "./InstagramClient";
+import { requireOwner } from "@/lib/admin-guard";
 
 export const metadata = { robots: { index: false, follow: false } };
 
 export default async function AdminInstagramPage() {
+  await requireOwner();
   const candidates = await getInstagramCandidates();
 
   return (

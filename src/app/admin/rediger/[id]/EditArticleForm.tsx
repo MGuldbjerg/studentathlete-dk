@@ -12,6 +12,7 @@ export function EditArticleForm({
   athletes,
   subject,
   others: initialOthers,
+  owner,
 }: {
   article: Article;
   athletes: AthleteOption[];
@@ -19,6 +20,8 @@ export function EditArticleForm({
   subject: AthleteOption | null;
   /** Everyone else in article_athletes. */
   others: AthleteOption[];
+  /** The style guide and the front page are the owner's; the API refuses them to an editor. */
+  owner: boolean;
 }) {
   const [title, setTitle] = useState(article.title);
   const [summary, setSummary] = useState(article.summary ?? "");
@@ -241,7 +244,7 @@ export function EditArticleForm({
       </div>
 
       {/* Hurtig-rettelse til stilguide */}
-      <div className="border border-border rounded-lg">
+      {owner && <div className="border border-border rounded-lg">
         <button
           type="button"
           onClick={() => setShowCorrectionForm(!showCorrectionForm)}
@@ -295,7 +298,7 @@ export function EditArticleForm({
             )}
           </div>
         )}
-      </div>
+      </div>}
 
       {/* Synlig rettelse (kun publicerede — presseetik) */}
       {article.published === 1 && (
@@ -324,7 +327,7 @@ export function EditArticleForm({
       )}
 
       {/* Fastgjort på forsiden */}
-      <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
+      {owner && <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
         <input
           type="checkbox"
           checked={featured}
@@ -332,7 +335,7 @@ export function EditArticleForm({
           className="w-4 h-4"
         />
         Vis på forsiden (fastgjort i karrusellen)
-      </label>
+      </label>}
 
       {/* Gem-knap */}
       <button

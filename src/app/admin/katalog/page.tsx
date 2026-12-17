@@ -5,6 +5,7 @@ import {
   type CatalogueCountryRow,
 } from "@/lib/admin";
 import { getPopulationM } from "@/lib/country-population";
+import { requireOwner } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,7 @@ function BarRow({
 }
 
 export default async function AdminCataloguePage() {
+  await requireOwner();
   const data = await getCatalogueCounts();
 
   return (

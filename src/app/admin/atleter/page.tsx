@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "next/link";
+
 import { getAllAthletes, getAlumniAthletes } from "@/lib/db";
 import { getSportColor } from "@/lib/types";
+import { requireOwner } from "@/lib/admin-guard";
 
 export default async function AdminAthletesPage() {
-
+  await requireOwner();
   const [active, alumni] = await Promise.all([
     getAllAthletes(),
     getAlumniAthletes(),

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { isAdmin } from "@/lib/admin-auth";
+import { getAdminUser } from "@/lib/admin-auth";
 
 /**
- * Permanent "Admin"-knap i topbaren — vises KUN for en indlogget admin
+ * Permanent "Admin"-knap i topbaren — vises KUN for en indlogget admin eller redaktør
  * (Cloudflare Access-cookie verificeret server-side). Null for alle andre.
  */
 export async function AdminBarLink() {
-  if (!(await isAdmin(await headers()))) return null;
+  if (!(await getAdminUser(await headers()))) return null;
   return (
     <Link prefetch={false}
       href="/admin"

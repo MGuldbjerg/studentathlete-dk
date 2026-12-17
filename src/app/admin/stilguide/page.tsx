@@ -2,9 +2,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getStyleCorrections, getStyleSuggestions } from "@/lib/admin";
 import { StilguideClient } from "./StilguideClient";
+import { requireOwner } from "@/lib/admin-guard";
 
 export default async function StilguidePage() {
-
+  await requireOwner();
   const [corrections, suggestions] = await Promise.all([
     getStyleCorrections(),
     getStyleSuggestions(),

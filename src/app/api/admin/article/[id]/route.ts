@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { setArticleAthletes, updateArticle } from "@/lib/admin";
-import { isAdmin } from "@/lib/admin-auth";
+import { getAdminUser } from "@/lib/admin-auth";
+import { mayChangeArticle } from "@/lib/admin-roles";
+import { getArticleGate, logAdminAction } from "@/lib/admin-users";
 import { parseIdList } from "@/lib/athlete-search";
 
 export async function PUT(
@@ -14,9 +16,14 @@ export async function PUT(
       return NextResponse.json({ error: "Ugyldigt ID" }, { status: 400 });
     }
 
-    if (!(await isAdmin(req.headers))) {
+    const user = await getAdminUser(req.headers);
+    if (!user) {
       return NextResponse.json({ error: "Ikke autoriseret" }, { status: 401 });
     }
+    if (!mayChangeArticle(user, await getArticleGate(id))) {
+      return NextResponse.json({ error: "Det har du ikke adgang til (kun kladder på dit eget site)" }, { status: 403 });
+    }
+    const owner = user.role === "owner";
     const body = (await req.json()) as {
       title?: string;
       summary?: string;
@@ -43,7 +50,8 @@ export async function PUT(
       correction_note:
         body.correction_note === undefined ? undefined : body.correction_note?.trim() || null,
       athlete_id: body.athlete_id,
-      featured: body.featured,
+      // The front page is the owner's call; an editor's form does not show the box.
+      featured: owner ? body.featured : undefined,
     });
 
     // The form sends the subject and the full list of other athletes together;
@@ -53,6 +61,7 @@ export async function PUT(
     if (others !== undefined && body.athlete_id !== undefined) {
       await setArticleAthletes(id, body.athlete_id || null, others);
     }
+    await logAdminAction(user.email, "edit", id, body.title ?? null);
     return NextResponse.json({ success: true });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Serverfejl";

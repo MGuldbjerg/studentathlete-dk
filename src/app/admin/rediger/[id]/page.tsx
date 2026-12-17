@@ -10,19 +10,23 @@ import {
 import { EditArticleForm } from "./EditArticleForm";
 import { FactSheetPanel } from "./FactSheetPanel";
 import { AdminArticleImage } from "@/components/admin/AdminArticleImage";
+import { requireEditor } from "@/lib/admin-guard";
+import { mayChangeArticle } from "@/lib/admin-roles";
+import { getArticleGate } from "@/lib/admin-users";
 
 export default async function EditArticlePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const user = await requireEditor();
   const { id: idStr } = await params;
 
   const id = parseInt(idStr, 10);
   if (isNaN(id)) notFound();
 
-  const article = await getArticleById(id);
-  if (!article) notFound();
+  const [article, gate] = await Promise.all([getArticleById(id), getArticleGate(id)]);
+  if (!article || !mayChangeArticle(user, gate)) notFound();
 
   const [athletes, links, subject, factSheet] = await Promise.all([
     getAthleteOptions(),
@@ -35,7 +39,7 @@ export default async function EditArticlePage({
   const others = links
     .filter((l) => l.id !== article.athlete_id)
     .map(({ id: athleteId, name, sport, university }) => ({ id: athleteId, name, sport, university }));
-  const formProps = { article, athletes, subject, others };
+  const formProps = { article, athletes, subject, others, owner: user.role === "owner" };
 
   return (
     <main className="min-h-screen bg-surface">

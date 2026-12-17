@@ -2,9 +2,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getSchoolsWithAthletes } from "@/lib/admin";
 import { SkolerClient } from "./SkolerClient";
+import { requireOwner } from "@/lib/admin-guard";
 
 export default async function AdminSchoolsPage() {
-
+  await requireOwner();
   const schools = await getSchoolsWithAthletes();
 
   return (

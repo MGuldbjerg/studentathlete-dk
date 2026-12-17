@@ -2,12 +2,14 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getPageBySlug } from "@/lib/admin";
 import { EditPageForm } from "./EditPageForm";
+import { requireOwner } from "@/lib/admin-guard";
 
 export default async function EditPagePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await requireOwner();
   const { slug } = await params;
 
   const page = await getPageBySlug(slug);

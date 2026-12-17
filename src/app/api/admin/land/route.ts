@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdmin } from "@/lib/admin-auth";
+import { getAdminUser } from "@/lib/admin-auth";
+import { mayUseCountry } from "@/lib/admin-roles";
 import { COUNTRIES } from "@/lib/countries";
 
 /**
@@ -13,13 +14,17 @@ import { COUNTRIES } from "@/lib/countries";
  * ingen formular. Ruten ændrer kun brugerens eget valg, aldrig indhold.
  */
 export async function GET(req: NextRequest) {
-  if (!(await isAdmin(req.headers))) {
+  const user = await getAdminUser(req.headers);
+  if (!user) {
     return NextResponse.json({ error: "Ikke autoriseret" }, { status: 401 });
   }
 
   const code = (req.nextUrl.searchParams.get("code") ?? "").toUpperCase();
   if (!COUNTRIES[code]) {
     return NextResponse.json({ error: "Ukendt land" }, { status: 400 });
+  }
+  if (!mayUseCountry(user, code)) {
+    return NextResponse.json({ error: "Du har ikke adgang til det site" }, { status: 403 });
   }
 
   // Kun stier inde i admin — ellers kunne linket bruges som åben viderestilling.

@@ -5,6 +5,7 @@ import { DateRangePicker } from "./DateRangePicker";
 import { LineChart, type ChartSeries } from "./LineChart";
 import { dashboardChannels, followerSummary, getSocialStats } from "@/lib/social-stats";
 import { COUNTRIES } from "@/lib/countries";
+import { requireEditor } from "@/lib/admin-guard";
 
 // Validated categorical slots 1-2 (dataviz palette, light): fixed per site,
 // never by rank, so DK is always blue and UK always orange.
@@ -63,6 +64,7 @@ export default async function AnalyticsPage({
 }: {
   searchParams: Promise<{ from?: string; to?: string }>;
 }) {
+  await requireEditor();
   const { from: rawFrom, to: rawTo } = await searchParams;
 
 

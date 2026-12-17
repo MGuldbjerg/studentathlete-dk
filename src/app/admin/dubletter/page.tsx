@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { getMergeCandidates } from "@/lib/admin";
 import { DubletterClient } from "./DubletterClient";
+import { requireOwner } from "@/lib/admin-guard";
 
 export const metadata = { robots: { index: false, follow: false } };
 
 export default async function AdminDubletterPage() {
+  await requireOwner();
   const candidates = await getMergeCandidates();
 
   return (
