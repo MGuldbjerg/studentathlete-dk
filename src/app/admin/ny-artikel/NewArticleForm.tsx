@@ -9,15 +9,18 @@ import { ARTICLE_TYPE_LABELS } from "@/lib/types";
 
 export function NewArticleForm({
   athletes,
+  defaultAuthor,
 }: {
   athletes: AthleteOption[];
+  /** The site's own brand (country profile), so a UK article is not bylined .dk. */
+  defaultAuthor: string;
 }) {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [content, setContent] = useState("");
   const [articleType, setArticleType] = useState("news");
-  const [author, setAuthor] = useState("StudentAthlete.dk");
+  const [author, setAuthor] = useState(defaultAuthor);
   const [athlete, setAthlete] = useState<AthleteOption | null>(null);
   const [others, setOthers] = useState<AthleteOption[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
