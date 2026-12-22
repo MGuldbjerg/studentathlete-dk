@@ -2,10 +2,14 @@ import Link from "next/link";
 import { getAthleteOptions } from "@/lib/admin";
 import { NewArticleForm } from "./NewArticleForm";
 import { requireEditor } from "@/lib/admin-guard";
+import { contentCountry } from "@/lib/site-server";
+import { countryProfile } from "@/lib/countries";
 
 export default async function NewArticlePage() {
   await requireEditor();
   const athletes = await getAthleteOptions();
+  // The byline is the site's brand: the form used to default to .dk on every site (#1441).
+  const defaultAuthor = countryProfile(await contentCountry()).brand;
 
   return (
     <main className="min-h-screen bg-surface">
@@ -20,7 +24,7 @@ export default async function NewArticlePage() {
           </Link>
         </div>
 
-        <NewArticleForm athletes={athletes} />
+        <NewArticleForm athletes={athletes} defaultAuthor={defaultAuthor} />
       </div>
     </main>
   );
