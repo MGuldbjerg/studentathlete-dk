@@ -4,6 +4,7 @@ import { getAdminUser } from "@/lib/admin-auth";
 import { mayUseCountry } from "@/lib/admin-roles";
 import { logAdminAction } from "@/lib/admin-users";
 import { contentCountry } from "@/lib/site-server";
+import { countryProfile } from "@/lib/countries";
 import { parseIdList } from "@/lib/athlete-search";
 
 export async function POST(req: NextRequest) {
@@ -13,7 +14,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Ikke autoriseret" }, { status: 401 });
     }
     // createArticle stamps the article with the country picked in the admin.
-    if (!mayUseCountry(user, await contentCountry())) {
+    const country = await contentCountry();
+    if (!mayUseCountry(user, country)) {
       return NextResponse.json({ error: "Du har ikke adgang til det site" }, { status: 403 });
     }
     const body = await req.json();
@@ -36,7 +38,8 @@ export async function POST(req: NextRequest) {
       summary: summary?.trim() ?? "",
       content: content.trim(),
       article_type: article_type || "news",
-      author: author?.trim() || "StudentAthlete.dk",
+      // An emptied byline falls back to this site's own brand, never the Danish one (#1441).
+      author: author?.trim() || countryProfile(country).brand,
       athlete_id: athlete_id || null,
     });
 
