@@ -5,6 +5,7 @@ import { getDB, getEnv } from "@/lib/db";
 import { cardBlobKey, igCardBlobKey, reelBlobKey } from "@/lib/seo";
 import { cardMediaUrl } from "@/lib/og-static";
 import { buildGenericElement } from "@/lib/og-generic";
+import { siteFromHost } from "@/lib/site";
 import {
   buildMatchCardElement,
   type CardData,
@@ -219,7 +220,8 @@ export async function GET(req: NextRequest) {
 
   const assets = await loadOgAssets(req.nextUrl.origin);
 
-  const title = searchParams.get("title") || "StudentAthlete.dk";
+  // No title → the brand of the site that asked for the card, never the Danish one.
+  const title = searchParams.get("title") || siteFromHost(req.headers.get("host")).brand;
   const subtitle = searchParams.get("subtitle") || "";
   const sport = searchParams.get("sport") || null;
 
