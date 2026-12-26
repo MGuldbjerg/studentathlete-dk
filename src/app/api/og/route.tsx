@@ -86,6 +86,14 @@ function getEdgeCache(): Cache | null {
   }
 }
 
+/** Edge-cache key: the request URL with the host the reader actually asked. */
+function edgeCacheKey(req: NextRequest): string {
+  const u = new URL(req.url);
+  const host = req.headers.get("host");
+  if (host) u.host = host;
+  return u.toString();
+}
+
 async function withEdgeCache(url: string, res: Response): Promise<Response> {
   const cache = getEdgeCache();
   if (cache) {
@@ -133,7 +141,11 @@ async function getCardData(articleId: number): Promise<CardData | null> {
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
 
-  const cached = await getEdgeCache()?.match(req.url);
+  // The cache key carries the real site host: inside OpenNext `req.url` does
+  // not, so both sites shared one entry per path + query — wrong as soon as a
+  // card depends on the site (the untitled fallback shows the site's brand).
+  const key = edgeCacheKey(req);
+  const cached = await getEdgeCache()?.match(key);
   if (cached) return cached;
 
   const type = searchParams.get("type") || "article";
@@ -151,7 +163,7 @@ export async function GET(req: NextRequest) {
     const target = key ? cardMediaUrl(key) : null;
     // `null` = D1 could not say: redirect as before rather than draw blind.
     if (target && key && (await cardRowExists(key)) !== false) {
-      return withEdgeCache(req.url, new Response(null, {
+      return withEdgeCache(key, new Response(null, {
         status: 302,
         headers: { Location: target, "Cache-Control": "public, max-age=86400, s-maxage=604800" },
       }));
@@ -165,7 +177,7 @@ export async function GET(req: NextRequest) {
       // 1) Pre-rendret 1200×630 fra pipelinen (card_blobs, migration-029) —
       //    skarpt kort UDEN satori-CPU på free-plan. Fail-soft til fallback.
       const blob = await getCardBlob(cardBlobKey(articleId));
-      if (blob) return withEdgeCache(req.url, blob);
+      if (blob) return withEdgeCache(key, blob);
       // 2) Fallback: on-the-fly 600×315 (free-plan-budgettet) — som hidtil.
       // Cached for minutes, not a week: this is the gap between publish and
       // render (seconds to a few minutes since the card is rendered at
@@ -175,7 +187,7 @@ export async function GET(req: NextRequest) {
       const data = await getCardData(articleId);
       if (data) {
         const assets = await loadOgAssets(req.nextUrl.origin);
-        return withEdgeCache(req.url, matchCard(data, assets, DRAWN_CARD_CACHE));
+        return withEdgeCache(key, matchCard(data, assets, DRAWN_CARD_CACHE));
       }
     }
     // Fald igennem til generisk design med de params der måtte være sat
@@ -213,7 +225,7 @@ export async function GET(req: NextRequest) {
     const articleId = parseInt(searchParams.get("article") ?? "", 10);
     if (Number.isFinite(articleId)) {
       const blob = await getCardBlob(igCardBlobKey(articleId));
-      if (blob) return withEdgeCache(req.url, blob);
+      if (blob) return withEdgeCache(key, blob);
     }
     return new Response("Instagram-kort ikke renderet endnu", { status: 404 });
   }
@@ -225,7 +237,7 @@ export async function GET(req: NextRequest) {
   const subtitle = searchParams.get("subtitle") || "";
   const sport = searchParams.get("sport") || null;
 
-  return withEdgeCache(req.url, new ImageResponse(
+  return withEdgeCache(key, new ImageResponse(
     buildGenericElement({ title, subtitle, sport, type }, assets.logoDataUri, 0.5),
     {
       width: 600,
