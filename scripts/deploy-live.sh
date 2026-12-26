@@ -43,7 +43,7 @@ npx tsc -p pipeline/tsconfig.json --noEmit
 echo "── Bygger worker…"
 npm run build:worker
 echo "── Deployer…"
-wrangler deploy
+npx wrangler deploy
 
 echo
 echo "Live: $(git rev-parse --short HEAD) — $(git log -1 --pretty=%s)"
