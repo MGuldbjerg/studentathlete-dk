@@ -1,0 +1,60 @@
+name: Photo-permission outreach
+
+# Sends the queued photo-permission emails (pipeline/photos/request-permission.ts) from
+# GitHub instead of a WSL timer: the timer died with WSL on 2026-12-17, 83 of 207 schools
+# in, and nobody noticed for 11 days.
+#
+# OFF until the repo variable PHOTO_OUTREACH_SEND is 1 (Settings -> Secrets and variables ->
+# Actions -> Variables). Without it the run only counts the queue. Mikkel approves the
+# contacts before sending: with the variable on, ANY imported contact without a state is
+# mailed, so turn it off when the queue is empty.
+#
+# The repo is public and so are these logs: --public-log prints counts only.
+#
+# Weekdays 14:13 and 18:13 UTC (morning and midday in US Eastern), 12 emails each, 4-7
+# minutes apart. A cut-off run is safe: each school is marked as asked right after its send.
+on:
+  schedule:
+    - cron: '13 14 * * 1-5'
+    - cron: '13 18 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+# Never two senders at once; a running batch is never cancelled halfway.
+concurrency:
+  group: photo-outreach
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Send one batch (or count the queue)
+        run: npx tsx pipeline/photos/request-permission.ts --public-log --limit 12 --pause 4-7 ${{ vars.PHOTO_OUTREACH_SEND == '1' && '--send' || '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+
+      - name: Discord notification on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: "❌ Photo-permission outreach failed"
+          webhook: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          detail: "One or more emails were not sent. Reasons: photo_events, event 'failed'."

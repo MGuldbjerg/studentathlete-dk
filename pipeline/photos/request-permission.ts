@@ -8,6 +8,7 @@
  *   npx tsx pipeline/photos/request-permission.ts [--conference X]                dry run: print emails
  *   npx tsx pipeline/photos/request-permission.ts --send --limit 3 [--pause 4-7]  send (BREVO_API_KEY);
  *         --pause = min-max minutes between emails (default 8-15)
+ *         --public-log = counts only, no names, addresses or email text (GitHub Actions logs are public)
  *   npx tsx pipeline/photos/request-permission.ts --status [--conference X]       the ledger
  *   npx tsx pipeline/photos/request-permission.ts --respond "School" granted|conditional|athlete-list|
  *         photographer-list|declined|forwarded|bounced|contact-changed|do-not-contact|note [--note "text"]
@@ -135,6 +136,7 @@ function parseArgs() {
     unnamedOk: val("--unnamed-ok"),
     names: val("--names"),
     dry: a.includes("--dry"),
+    publicLog: a.includes("--public-log"),
     keyword: val("--respond") ? a[a.indexOf("--respond") + 2] ?? null : null,
     note: val("--note"),
     conference: val("--conference"),
@@ -361,7 +363,11 @@ async function sendRun(args: ReturnType<typeof parseArgs>) {
      ORDER BY s.conference, s.name`, [args.conference, args.conference])).results;
   console.log(`${targets.length} schools ready (${args.send ? "SEND" : "dry run"}, limit ${args.limit})`);
 
+  // The repo is public, so its Actions logs are too: there only counts are printed.
+  const detail = (line: string) => { if (!args.publicLog) console.log(line); };
   let sent = 0;
+  let failed = 0;
+  let skipped = 0;
   for (const t of targets) {
     if (sent >= args.limit) break;
     // Pause BEFORE the 90-day check, so the check sees anything another run sent meanwhile
@@ -369,32 +375,38 @@ async function sendRun(args: ReturnType<typeof parseArgs>) {
     if (args.send && sent > 0) await new Promise((r) => setTimeout(r, pauseMs(args.pause)));
     const state = await db.query<{ p: string | null }>("SELECT photo_permission AS p FROM schools WHERE id = ?", [t.id]);
     if (state.results[0]?.p != null) {
-      console.log(`skip ${t.name}: state is now ${state.results[0].p}`);
+      skipped++;
+      detail(`skip ${t.name}: state is now ${state.results[0].p}`);
       continue;
     }
     const last = await db.query<{ at: string }>(
       "SELECT MAX(at) AS at FROM photo_events WHERE event = 'sent' AND lower(to_email) = lower(?)", [t.sid_email]);
     if (!emailCooledDown(last.results[0]?.at ?? null, new Date())) {
-      console.log(`skip ${t.name}: ${t.sid_email} was mailed in the last 90 days`);
+      skipped++;
+      detail(`skip ${t.name}: ${t.sid_email} was mailed in the last 90 days`);
       continue;
     }
     // The school's own short name in the text («Stony Brook Athletics», not «State
     // University of New York at Stony Brook Athletics») — Mikkel 2026-11-04.
     const email = buildPermissionEmail({ schoolName: EMAIL_SCHOOL_NAMES[t.name] ?? (t.common_name || t.name), contactName: t.sid_name, liveSites: LIVE_SITES, note: SCHOOL_NOTES[t.name] });
-    console.log(`\n--- ${t.name}\nTo: ${t.sid_email}\nSubject: ${email.subject}\n\n${email.text}`);
+    detail(`\n--- ${t.name}\nTo: ${t.sid_email}\nSubject: ${email.subject}\n\n${email.text}`);
     sent++;
     if (!args.send) continue;
     try {
       const id = await sendBrevo(t.sid_email, email);
       await record(db, t.id, "sent", { to: t.sid_email, subject: email.subject, messageId: id });
       await db.query("UPDATE schools SET photo_permission = 'asked', photo_permission_at = datetime('now') WHERE id = ?", [t.id]);
-      console.log(`sent (${id})`);
+      detail(`sent (${id})`);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       await record(db, t.id, "failed", { to: t.sid_email, subject: email.subject, detail: msg });
-      console.error(`FAILED ${t.name}: ${msg}`);
+      failed++;
+      // The reason is in photo_events; it can quote the address, so not in a public log.
+      console.error(args.publicLog ? "FAILED: one send (reason in photo_events)" : `FAILED ${t.name}: ${msg}`);
     }
   }
+  console.log(`${args.send ? "Sent" : "Would send"} ${sent - failed}, failed ${failed}, skipped ${skipped}`);
+  if (failed) process.exitCode = 1; // so a scheduled run alerts instead of looking green
 }
 
 async function main() {

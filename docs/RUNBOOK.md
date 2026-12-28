@@ -120,13 +120,14 @@ mozjpeg q80, puts `photos/article-<id>.jpg` in R2 and sets the article's photo c
 60 photos, 21.2 MB → 7.8 MB). Never upload an article photo by hand.
 
 ### Photo-permission outreach run
-Never one long script that sleeps between batches: WSL shuts down and kills it (the 8/12
-runs died at batch 4/6 and 10/17). Use a step script that sends ONE batch per call when the
-last batch is ≥6 h old, called by the systemd user timer `outreach-step.timer` every 30 min
-(`~/studentathlete-private/outreach-2026-12-16.sh`, state + log beside it). It runs only
-while WSL is up (no linger) and resumes by itself; `--send` skips schools already asked, so
-a cut-short batch is safe to rerun. Stop: `systemctl --user disable --now outreach-step.timer`.
-For a new run: copy the script, new BATCHES and state file, point the service at it.
+`.github/workflows/photo-outreach.yml` sends 12 emails a batch, weekdays 14:13 and 18:13 UTC,
+only while the repo variable `PHOTO_OUTREACH_SEND` is `1`; otherwise it counts the queue. The
+log is public, so it prints counts only (`--public-log`); who and why is in `photo_events`.
+- **Before switching it on:** stop the old WSL timer, so there is one sender:
+  `systemctl --user disable --now outreach-step.timer`.
+- **New contacts:** with the variable on, every imported contact is mailed. Import only
+  contacts Mikkel has approved, and set the variable to `0` when the queue is empty.
+- `--send` skips schools already asked, so a cut-short batch is safe to rerun.
 
 ### Diagnose a failed workflow
 The Discord alert already names the failed step (`.github/actions/notify-failure` — every

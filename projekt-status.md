@@ -173,7 +173,7 @@ editing connector — a different thing.
 
 **`/admin/sager`** (#117, migration 090) lists open queues, unanswered photo asks and a hand-kept list.
 1. **Photo-permission outreach** — built (`pipeline/photos/`, ledger migration 068). **Tally 28/12: 51 yes (41 granted, 8 conditional, 1 athlete_list, 1 photographer_list) of 402 asked; 1 only on request (Westmont, also `athlete_list`); 0 declined; 124 of 526 with a contact still queued (run below).**
-   **Run 16/12 for the last 207 (D2 37, D1 170): resumable timer, see RUNBOOK «Photo-permission outreach run».** Sent: South Atlantic 7 (2/11), CAA 13 (4/11), GLVC 13 (9/11), Sunshine State 10 (18/11); 23–24/11 GMAC 11, MEC 10, CC 11, GSC 12 ; 7–8/12 NE-10 8, Peach Belt 9, PSAC 13 (all 30 sent) — batches 6 h apart (local script
+   **Run 16/12 for the last 207: the WSL timer stopped 17/12 after 83; the last 124 (all D1) wait for `photo-outreach.yml`, OFF until Mikkel sets `PHOTO_OUTREACH_SEND=1` and disables the WSL timer (RUNBOOK «Photo-permission outreach run»).** Sent: South Atlantic 7 (2/11), CAA 13 (4/11), GLVC 13 (9/11), Sunshine State 10 (18/11); 23–24/11 GMAC 11, MEC 10, CC 11, GSC 12 ; 7–8/12 NE-10 8, Peach Belt 9, PSAC 13 (all 30 sent) — batches 6 h apart (local script
    ~/studentathlete-private/outreach-<date>.sh, flock = one copy; logs beside it). Next by D2 ranking: Rocky Mountain AC, Lone Star; ledger in `photo_events`,
    `--status` shows it. Record each reply with `--respond`; no automatic follow-ups. Watch
    info@studentathlete.dk for bounces. Next conference needs Mikkel's contact approval; he wants
