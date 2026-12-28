@@ -172,7 +172,7 @@ editing connector — a different thing.
 ## Waiting on Mikkel
 
 **`/admin/sager`** (#117, migration 090) lists open queues, unanswered photo asks and a hand-kept list.
-1. **Photo-permission outreach** — built (`pipeline/photos/`, ledger migration 068). **Tally 17/12: 51 yes (41 granted, 8 conditional, 1 athlete_list, 1 photographer_list) of 333 asked; 0 declined; 195 of 528 with a contact still queued (run below).**
+1. **Photo-permission outreach** — built (`pipeline/photos/`, ledger migration 068). **Tally 28/12: 51 yes (41 granted, 8 conditional, 1 athlete_list, 1 photographer_list) of 402 asked; 1 only on request (Westmont, also `athlete_list`); 0 declined; 124 of 526 with a contact still queued (run below).**
    **Run 16/12 for the last 207 (D2 37, D1 170): resumable timer, see RUNBOOK «Photo-permission outreach run».** Sent: South Atlantic 7 (2/11), CAA 13 (4/11), GLVC 13 (9/11), Sunshine State 10 (18/11); 23–24/11 GMAC 11, MEC 10, CC 11, GSC 12 ; 7–8/12 NE-10 8, Peach Belt 9, PSAC 13 (all 30 sent) — batches 6 h apart (local script
    ~/studentathlete-private/outreach-<date>.sh, flock = one copy; logs beside it). Next by D2 ranking: Rocky Mountain AC, Lone Star; ledger in `photo_events`,
    `--status` shows it. Record each reply with `--respond`; no automatic follow-ups. Watch
@@ -192,7 +192,7 @@ editing connector — a different thing.
    **WVU emailed by hand 26/11** (Adam Grossmann: photo credits + contacting Toby Mawer) → `asked`; never re-email at Big 12.
    Conditional states (#107, migration 087, enforced at read time): McKendree `athlete_list` (27
    named; a NEW UK/DK athlete there has no photo until Mikkel emails McKendree's SID and runs `--clear`;
-   `--status` lists them; since 10/12 photos-daily sends ONE Discord alert per new athlete with the `--clear` command — `athlete-list-alert.ts`, migration 091). Rockhurst `photographer_list` (Callie Knott + unnamed roster headshots).
+   `--status` lists them; since 10/12 photos-daily sends ONE Discord alert per new athlete with the `--clear` command — `athlete-list-alert.ts`, migration 091). Westmont `athlete_list` 28/12, NOBODY approved (Ron Smith: no general permission, asks per athlete considered; 1 UK athlete, Jonathan Snyman, tennis; no photos in use). Rockhurst `photographer_list` (Callie Knott + unnamed roster headshots).
 2. **Influxer merch links** — 104 verified stores live on profiles (#70); ~17 probable
    (transfers) + ~80 namesakes need his choice. `merch-clicks.ts` for the pitch.
 3. **Fanatics** — declined 28/10 (generic reasons). Appeal to partners@fanatics.com with traffic
